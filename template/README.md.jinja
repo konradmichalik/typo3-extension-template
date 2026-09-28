@@ -1,0 +1,71 @@
+<div align="center">
+
+![Extension icon](Resources/Public/Icons/[[ icon_file ]])
+
+# TYPO3 extension `[[ extension_key ]]`
+
+[% if ter_publish -%]
+[![Latest Stable Version](https://typo3-badges.dev/badge/[[ extension_key ]]/version/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/[[ extension_key ]]/typo3/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
+[% else -%]
+[![Latest Stable Version](https://img.shields.io/packagist/v/[[ composer_name ]]?label=version&logo=packagist)](https://packagist.org/packages/[[ composer_name ]])
+![TYPO3](https://img.shields.io/badge/TYPO3-[[ typo3_badge ]]-orange.svg)
+[% endif -%]
+[![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/[[ composer_name ]]/php?logo=php)](https://packagist.org/packages/[[ composer_name ]])
+[![Coverage](https://coveralls.io/repos/github/[[ vendor ]]/[[ repository_name ]]/badge.svg?branch=main)](https://coveralls.io/github/[[ vendor ]]/[[ repository_name ]])
+[![CGL](https://img.shields.io/github/actions/workflow/status/[[ vendor ]]/[[ repository_name ]]/cgl.yml?label=cgl&logo=github)](https://github.com/[[ vendor ]]/[[ repository_name ]]/actions/workflows/cgl.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/[[ vendor ]]/[[ repository_name ]]/tests.yml?label=tests&logo=github)](https://github.com/[[ vendor ]]/[[ repository_name ]]/actions/workflows/tests.yml)
+[![License](https://poser.pugx.org/[[ composer_name ]]/license)](LICENSE.md)
+
+</div>
+
+[[ description ]]
+
+<!-- Optional: one screenshot or screencast from docs/images/ -->
+
+> [!NOTE]
+> Why does this extension exist? Describe the problem it solves in two or three sentences.
+
+## ✨ Features
+
+* Feature one
+* Feature two
+
+## 🔥 Installation
+
+### Requirements
+
+* [[ typo3_requirement ]]
+* PHP [% for v in php_versions %][[ v ]][% if loop.revindex == 2 %], or [% elif not loop.last %], [% endif %][% endfor %]
+
+### Composer
+
+[![Packagist](https://img.shields.io/packagist/v/[[ composer_name ]]?label=version&logo=packagist)](https://packagist.org/packages/[[ composer_name ]])
+[![Packagist Downloads](https://img.shields.io/packagist/dt/[[ composer_name ]]?color=brightgreen)](https://packagist.org/packages/[[ composer_name ]])
+
+```bash
+composer require [[ composer_name ]]
+```
+[% if ter_publish %]
+### TER
+
+[![TER version](https://typo3-badges.dev/badge/[[ extension_key ]]/version/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
+[![TER downloads](https://typo3-badges.dev/badge/[[ extension_key ]]/downloads/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
+
+Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/[[ extension_key ]]).
+[% endif %]
+## 🚀 Quick start
+
+The shortest path from installation to a visible result. Link to [`docs/`](docs/README.md) for everything beyond that.
+
+## 📚 Documentation
+
+Full documentation lives in [`docs/`](docs/README.md).
+
+## 🧑‍💻 Contributing
+
+Please have a look at [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## ⭐ License
+
+This project is licensed under [GNU General Public License 2.0 (or later)](LICENSE.md).

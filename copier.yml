@@ -1,0 +1,215 @@
+# Copier template for Konrad Michalik's TYPO3 extensions.
+# Usage: see README.md. Conventions: see CONVENTIONS.md.
+
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_templates_suffix: .jinja
+_answers_file: .copier-answers.yml
+
+# Custom delimiters, so GitHub Actions expressions (${{ ... }}) and
+# Fluid/TypoScript syntax never collide with Jinja.
+_envops:
+  block_start_string: "[%"
+  block_end_string: "%]"
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  comment_start_string: "[#"
+  comment_end_string: "#]"
+  keep_trailing_newline: true
+
+# Files that belong to the extension once created. Copier creates them on
+# the first run but never touches them again on `copier update`.
+_skip_if_exists:
+  - Classes/**
+  - Configuration/**
+  - Resources/**
+  - docs/**
+  - Tests/Unit/**
+  - Tests/Functional/**
+  - Tests/CGL/phpstan-baseline.neon
+  - composer-require-checker.json
+  - composer-unused.php
+
+_message_after_copy: |
+  Done. Next steps:
+
+    1. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
+    2. ddev start && ddev composer install
+    3. ddev cgl fix && ddev cgl lint && ddev cgl sca
+    4. Review `git diff` (existing repos: restore project-specific content)
+
+  Later: `copier update` pulls template changes into this repo.
+
+# --- Identity -------------------------------------------------------------
+
+extension_key:
+  type: str
+  help: TYPO3 extension key (snake_case)
+  placeholder: typo3_example
+  validator: >-
+    [% if extension_key != extension_key.lower() or not extension_key.replace('_', '').isalnum() or extension_key[0] in '0123456789_' %]
+    Use lowercase letters, digits and underscores (e.g. typo3_example).
+    [% endif %]
+
+repository_name:
+  type: str
+  help: GitHub repository name
+  default: "[[ extension_key | replace('_', '-') ]]"
+
+vendor:
+  type: str
+  help: Composer vendor / GitHub owner
+  default: konradmichalik
+
+composer_name:
+  type: str
+  help: Composer package name
+  default: "[[ vendor ]]/[[ repository_name ]]"
+
+php_namespace:
+  type: str
+  help: PHP root namespace (single backslashes)
+  default: >-
+    KonradMichalik\[[ extension_key.split('_') | map('capitalize') | join('') ]]
+
+title:
+  type: str
+  help: Human-readable extension title
+  placeholder: My Extension
+
+description:
+  type: str
+  help: One-sentence description (README, composer.json, ext_emconf.php)
+
+category:
+  type: str
+  help: ext_emconf category
+  default: be
+  choices: [be, fe, module, plugin, misc, services, templates]
+
+author_name:
+  type: str
+  default: Konrad Michalik
+
+author_email:
+  type: str
+  default: hej@konradmichalik.dev
+
+copyright_year:
+  type: int
+  help: First year of copyright (keep on updates)
+  default: 2026
+
+icon_file:
+  type: str
+  help: Extension icon in Resources/Public/Icons/
+  default: Extension.svg
+  choices: [Extension.svg, Extension.png]
+
+# --- Compatibility --------------------------------------------------------
+
+typo3_constraint:
+  type: str
+  help: Composer constraint for typo3/cms-core, caret ranges joined by " || " (e.g. ^13.4 || ^14.3.6)
+  default: "^13.4 || ^14.0"
+  validator: >-
+    [% set ns = namespace(bad=false) %][% for part in typo3_constraint.split(' || ') %][% set v = part.strip()[1:].split('.') %][% if part.strip()[:1] != '^' or v | length < 2 or v | length > 3 or not (v | join('')).isdigit() or v[0] not in ['13', '14'] %][% set ns.bad = true %][% endif %][% endfor %][% if ns.bad %]Use caret ranges for TYPO3 13/14 joined by " || ", e.g. ^13.4 || ^14.0[% endif %]
+
+php_min:
+  type: str
+  help: Lowest supported PHP version
+  default: "8.2"
+  choices: ["8.2", "8.3", "8.4"]
+
+php_max:
+  type: str
+  help: Highest supported PHP version
+  default: "8.5"
+  when: false
+
+# --- Features -------------------------------------------------------------
+
+functional_tests:
+  type: bool
+  help: Functional tests with typo3/testing-framework?
+  default: true
+
+typoscript:
+  type: bool
+  help: Ships TypoScript (enables TypoScript lint)?
+  default: false
+
+ter_publish:
+  type: bool
+  help: Publish releases to TER via GitHub Actions?
+  default: true
+
+# --- Derived values (not asked) ------------------------------------------
+# Everything below is recomputed on every render from the answers above.
+
+php_versions:
+  type: json
+  when: false
+  default: >-
+    [% set all = ['8.2', '8.3', '8.4', '8.5'] %][[ all[all.index(php_min):all.index(php_max) + 1] | tojson ]]
+
+php_constraint:
+  type: str
+  when: false
+  default: >-
+    [% set all = ['8.2', '8.3', '8.4', '8.5'] %][% for v in all[all.index(php_min):all.index(php_max) + 1] %]~[[ v ]].0[% if not loop.last %] || [% endif %][% endfor %]
+
+php_emconf:
+  type: str
+  when: false
+  default: "[[ php_min ]].0-[[ php_max ]].99"
+
+# Lower bounds per major, e.g. ["13.4", "14.3.6"]
+typo3_floors:
+  type: json
+  when: false
+  default: "[[ typo3_constraint.split(' || ') | map('trim') | map('replace', '^', '') | list | tojson ]]"
+
+typo3_majors:
+  type: json
+  when: false
+  default: >-
+    [% set ms = [] %][% for f in typo3_floors %][% set _ = ms.append(f.split('.')[0]) %][% endfor %][[ ms | tojson ]]
+
+# Constraint for dev-only core packages (cms-base-distribution, cms-lowlevel),
+# which do not follow every core patch release.
+typo3_dev_constraint:
+  type: str
+  when: false
+  default: >-
+    [% for m in typo3_majors %]^[[ {'13': '13.4', '14': '14.0'}[m] ]][% if not loop.last %] || [% endif %][% endfor %]
+
+typo3_emconf:
+  type: str
+  when: false
+  default: >-
+    [% set f = typo3_floors[0].split('.') %][[ f[0] ]].[[ f[1] ]].[[ f[2] if f | length > 2 else '0' ]]-[[ typo3_majors[-1] ]].99.99
+
+# CI matrix: each floor (major.minor) plus the latest minor of every major.
+typo3_test_versions:
+  type: str
+  when: false
+  default: >-
+    [% set out = [] %][% for f in typo3_floors %][% set mm = f.split('.')[:2] | join('.') %][% if mm not in out %][% set _ = out.append(mm) %][% endif %][% set latest = {'13': '13.4', '14': '14.3'}[f.split('.')[0]] %][% if latest not in out %][% set _ = out.append(latest) %][% endif %][% endfor %][[ out | tojson ]]
+
+typo3_badge:
+  type: str
+  when: false
+  default: >-
+    [% for m in typo3_majors %][[ {'13': '13.4', '14': '14.3'}[m] ]][% if not loop.last %]%20%7C%20[% endif %][% endfor %]
+
+typo3_requirement:
+  type: str
+  when: false
+  default: >-
+    TYPO3 [% for f in typo3_floors %][% set n = f[:-2] if f.count('.') == 2 and f.endswith('.0') else f %][% if n == '13.4' %]13.4 LTS[% elif n == '14.0' %]14.x[% else %][[ n ]]+[% endif %][% if not loop.last %] or [% endif %][% endfor %]
+
+rector_typo3_level:
+  type: str
+  when: false
+  default: "UP_TO_TYPO3_[[ typo3_majors[0] ]]"
