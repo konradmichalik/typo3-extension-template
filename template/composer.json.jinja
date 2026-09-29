@@ -20,10 +20,10 @@
 	"require-dev": {
 		"eliashaeussler/version-bumper": "^4.1.2",
 		"konradmichalik/ttt": "^0.4.0",
-		"phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
+[% if functional_tests %]		"phpunit/phpcov": "^10.0.1 || ^11.0.4 || ^12.0 || ^13.1.0",
+[% endif %]		"phpunit/phpunit": "^11.0 || ^12.0 || ^13.0",
 		"typo3/cms-base-distribution": "[[ typo3_dev_constraint ]]",
 		"typo3/cms-lowlevel": "[[ typo3_dev_constraint ]]"[% if functional_tests %],
-		"phpunit/phpcov": "^10.0.1 || ^11.0.4 || ^12.0 || ^13.1.0",
 		"typo3/testing-framework": "^8.2 || ^9.0 || ^10.0"[% endif %]
 	},
 	"autoload": {
