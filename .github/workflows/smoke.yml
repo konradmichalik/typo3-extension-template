@@ -1,0 +1,75 @@
+name: Smoke test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: defaults
+            data: |
+              extension_key=typo3_smoke_a
+              title=Smoke A
+              description=Smoke test extension A
+          - name: custom
+            data: |
+              extension_key=typo3_smoke_b
+              title=Smoke B
+              description=Smoke test extension B
+              typo3_constraint=^14.3.6
+              functional_tests=false
+              typoscript=true
+              ter_publish=false
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, zip, intl, gd, soap, opcache, pdo_sqlite
+          coverage: none
+
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.x'
+
+      - name: Install Copier
+        run: pipx install copier
+
+      - name: Render extension
+        env:
+          RENDER_DATA: ${{ matrix.data }}
+        run: |
+          args=()
+          while IFS= read -r entry; do
+            [ -n "$entry" ] && args+=(--data "$entry")
+          done <<< "$RENDER_DATA"
+          copier copy --defaults "${args[@]}" . "${{ runner.temp }}/${{ matrix.name }}"
+          cd "${{ runner.temp }}/${{ matrix.name }}"
+          git init -q
+          git add -A
+
+      - name: Install dependencies
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: |
+          composer install --no-interaction
+          # First install occasionally finishes before the isolated Tests/CGL
+          # toolchain is in place; a second pass is a no-op otherwise.
+          composer install --no-interaction
+
+      - name: Lint
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: composer cgl lint
+
+      - name: Static code analysis
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: composer cgl sca
+
+      - name: Tests
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: composer test
