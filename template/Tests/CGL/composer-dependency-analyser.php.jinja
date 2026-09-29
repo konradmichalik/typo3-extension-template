@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Composer\Autoload;
 use ShipMonk\ComposerDependencyAnalyser;
+use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 
 $rootPath = dirname(__DIR__, 2);
 
@@ -22,10 +23,18 @@ $loader->register();
 
 $configuration = new ComposerDependencyAnalyser\Config\Configuration();
 $configuration
-    ->addPathToScan($rootPath.'/Configuration', false)
+    ->addPathsToScan([
+        $rootPath.'/Classes',
+        $rootPath.'/Configuration',
+    ], false)
+    ->addPathsToScan([
+        $rootPath.'/Tests/Unit',
+[% if functional_tests %]        $rootPath.'/Tests/Functional',
+[% endif %]    ], true)
     ->addPathsToExclude([
         $rootPath.'/Tests/CGL',
     ])
+    ->ignoreErrorsOnPackage('typo3/cms-core', [ErrorType::UNUSED_DEPENDENCY])
 ;
 
 return $configuration;
