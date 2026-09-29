@@ -30,7 +30,7 @@ Not allowed in the root: `php-cs-fixer.php`, `phpstan.neon`, `rector.php`, `Func
 
 ## Code quality
 
-All tools live in `Tests/CGL/composer.json` and are called through `composer cgl <script>` (locally `ddev cgl <script>`). The script names are fixed:
+All tools live in `Tests/CGL/composer.json` and are called through `composer cgl <script>` (locally `ddev composer cgl <script>`). The script names are fixed:
 
 | Group | Scripts |
 |-------|---------|
@@ -66,6 +66,8 @@ Workflows only call `konradmichalik/reusable-github-actions`, pinned to a commit
 * CI matrix: every floor plus the latest minor of each major
 * Rector's TYPO3 level set is the **lowest** supported major. A higher level migrates code to APIs the lowest major does not have
 * Constraints, CI matrix and Rector level change together, through the Copier answers
+
+TYPO3 14.3 deprecates `ext_emconf.php` in favour of `version` and `providesPackages` in `composer.json` (`extra.typo3/cms`). The template still generates `ext_emconf.php` unconditionally because TYPO3 13 requires it; every 14.3+ extension will show a deprecation notice in functional tests until the two majors can be decoupled. Not fixed yet, revisit once TYPO3 13 support is dropped from the template or the composer-only path is confirmed safe for dual-major extensions.
 
 ### Renovate and the template
 

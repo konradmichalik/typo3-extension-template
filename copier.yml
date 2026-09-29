@@ -33,10 +33,11 @@ _skip_if_exists:
 _message_after_copy: |
   Done. Next steps:
 
-    1. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
-    2. ddev start && ddev composer install
-    3. ddev cgl fix && ddev cgl lint && ddev cgl sca
-    4. Review `git diff` (existing repos: restore project-specific content)
+    1. ddev config --auto
+    2. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
+    3. ddev start && ddev composer install
+    4. ddev composer cgl fix && ddev composer cgl lint && ddev composer cgl sca
+    5. Review `git diff` (existing repos: restore project-specific content)
 
   Later: `copier update` pulls template changes into this repo.
 

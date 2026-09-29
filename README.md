@@ -12,9 +12,10 @@ The template is the single source of truth. [`CONVENTIONS.md`](CONVENTIONS.md) e
 ## New extension
 
 ```bash
-copier copy gh:konradmichalik/typo3-extension-template typo3-my-extension
+copier copy git@github.com:konradmichalik/typo3-extension-template.git typo3-my-extension
 cd typo3-my-extension
 git init
+ddev config --auto
 ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
 ddev start && ddev composer install
 ```
@@ -24,7 +25,7 @@ ddev start && ddev composer install
 ```bash
 cd typo3-existing-extension
 git switch -c chore/adopt-template
-copier copy --overwrite gh:konradmichalik/typo3-extension-template .
+copier copy --overwrite git@github.com:konradmichalik/typo3-extension-template.git .
 git diff
 ```
 

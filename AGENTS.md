@@ -9,7 +9,7 @@ If `copier` is available:
 1. Create a branch `chore/adopt-template`.
 2. Run `copier copy --overwrite <template> .` and answer the questions from the existing `composer.json` and `ext_emconf.php` (extension key, vendor, namespace, title, description, category, the `typo3/cms-core` constraint as is, lowest PHP version, functional tests present, TypoScript present, TER release workflow present, icon file, first copyright year from existing file headers).
 3. Review `git diff` file by file and restore project-specific content (see below).
-4. Run `ddev cgl fix`, `ddev cgl lint`, `ddev cgl sca`, `ddev composer test`.
+4. Run `ddev composer cgl fix`, `ddev composer cgl lint`, `ddev composer cgl sca`, `ddev composer test`.
 5. Commit with `chore: adopt typo3-extension-template`.
 
 ## Fallback: manual alignment
