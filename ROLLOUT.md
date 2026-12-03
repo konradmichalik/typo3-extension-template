@@ -1,42 +1,59 @@
 # Rollout status
 
-Audit of 2026-09-25 against the 16 own TYPO3 extensions (forks excluded). Suggested order: repos close to the standard first, legacy last.
+Audit of 2026-12-03: fresh clones of `main` of every maintained extension, compared against this template (forks and archived repositories excluded). A dash means no gap was found by the automated check; a manual review can still find more.
 
-Findings that affect several repos:
+Gaps that affect almost every repository:
 
-* Functional tests exist in 8 repos, but in typo3-routing, typo3-routing-mcp and typo3-pagetree-facets `composer test` runs unit tests only. The reusable workflow calls `composer test`, so their functional suites never run in the CI matrix (pagetree-facets at least includes them in `test:coverage`)
-* `Tests/CGL/composer.json`: 8 of 12 are structurally identical (same tools, same scripts). Real deviations: dump-server, environment-indicator, backend-themes, mcp-server-content-planner
-* `.editorconfig` and `.gitattributes` differ semantically in most repos; `.gitattributes` export-ignore lists are incomplete in several
+* No repository except typo3-letterbox has a `.copier-answers.yml`, so `copier update` cannot reach them yet. Adopting means `copier copy --overwrite` once (see `AGENTS.md`)
+* reusable-github-actions pins are mixed: `pr-labels.yml` is on 1.1.0, the other workflows mostly on 1.0.0. The template pins 1.1.0 everywhere
+* `security.yml` still runs on `push: '**'` in most repositories, also where `cgl.yml` and `tests.yml` already follow the trigger convention
+* `extra.typo3/cms.version` and `providesPackages` are missing in 13 repositories, so their functional tests report the `ext_emconf.php` deprecation on TYPO3 14.3
 
 ## Wave 1: close to the standard
 
-| Repository | Findings |
-|------------|----------|
-| typo3-routing | Reference. Functional tests not in CI. CONTRIBUTING lists undefined linters (`lint:language`, `lint:typoscript`, `lint:yaml`) and `ddev install 11/12`. Custom unit bootstrap (keep) |
-| typo3-routing-mcp | Functional tests not in CI. Custom unit bootstrap (keep) |
-| typo3-request-profiler | `FunctionalTests.xml` → `phpunit.functional.xml` |
-| typo3-file-sync | Extra DDEV service `remote-server` (keep) |
-| typo3-ai-mate | `FunctionalTests.xml` → `phpunit.functional.xml` |
-| typo3-mcp-server-content-planner | Functional tests only, no `composer.lock`, no `CODE_OF_CONDUCT.md`, `maglnet/composer-require-checker` inside `Tests/CGL` |
+| Repository | TYPO3 | Level | Gaps |
+|------------|-------|-------|------|
+| typo3-routing | `^13.4 \|\| ^14.0` | 8 | security.yml trigger, pins, providesPackages |
+| typo3-request-profiler | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins, providesPackages |
+| typo3-pagetree-facets | `^13.4.0 \|\| ^14.3.6` | 8 | security.yml trigger, pins. PHP 8.6 cells excluded in the matrix |
+| typo3-dump-server | `^11.5 \|\| … \|\| ^14.0` | max | security.yml trigger, pins, providesPackages. Supports TYPO3 11 and 12, which the template's `typo3_constraint` validator rejects: adopt by hand or keep outside Copier |
+| typo3-routing-mcp | `^13.4 \|\| ^14.0` | 8 | security.yml trigger, pins, dead code detection, ttt rule, providesPackages |
+| typo3-ai-mate | `^13.4 \|\| ^14.3` | max | pins, `ttt-phpstan` (archived, use the rule from ttt), baseline 22 |
+| typo3-environment-indicator | `^13.4.23 \|\| ^14.3` | 8 | security.yml trigger, pins, ttt rule, baseline 44. RST docs in `Documentation/` (keep) |
+| typo3-file-sync | `^13.4 \|\| ^14.0` | 8 | pins, `composer-require-checker.json`, dead code detection, ttt rule |
 
-## Wave 2: docs and tooling
+## Wave 2: tooling behind
 
-| Repository | Findings |
-|------------|----------|
-| typo3-pagetree-facets | Functional tests not in `composer test`. Rector uses `UP_TO_TYPO3_14` while supporting 13 (would migrate the v13 path to v14 APIs). Constraint `^13.4.0 \|\| ^14.3.6`, but the matrix also tests `14.0`, which resolves to the same 14.3.x as the `14.3` entry. Markdown in `Documentation/` → `docs/`, screenshots `.github/assets/` → `docs/images/`. `Compatibility\V13` is the reference for CONVENTIONS. JS tooling outside template scope (keep) |
-| typo3-dump-server | `composer cgl lint` fails: `lint:typoscript` referenced but not defined. Markdown in `Documentation/` → `docs/`. Supports TYPO3 11–14: template covers 13/14 only, decide first |
-| typo3-environment-indicator | `composer cgl lint` fails: `lint:typoscript` referenced but not defined. `Documentation/` is RST for docs.typo3.org: keep |
-| typo3-letter-avatar | Markdown in `Documentation/` → `docs/`, has `AGENTS.md` and `CHANGELOG.md` (keep) |
-| typo3-solr-dashboard-widgets | `Documentation/` only holds images → `docs/images/`, extra DDEV service `solr` (keep) |
-| typo3-backend-themes | `LICENSE` → `LICENSE.md`, `Documentation/` only holds images → `docs/images/`, constraint `^14.3.6` |
+| Repository | TYPO3 | Level | Gaps |
+|------------|-------|-------|------|
+| typo3-letterbox | `^13.4 \|\| ^14.0` | 8 | Only Copier repository: test `copier update` here first. Triggers, pins, PHP 8.6, root dependency configs, dead code, ttt 0.4 and rule, preset 0.4, CGL lock |
+| typo3-letter-avatar | `^13.4 \|\| ^14.0` | 8 | Pins, PHP 8.6 in matrix, `failOnWarning`/`failOnRisky`, `composer-require-checker.json`, dead code, ttt rule, providesPackages, baseline 86 |
+| typo3-outbound | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins 0.2.0, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8 and rule, preset 0.6, functional tests not in `composer test` |
+| typo3-solr-dashboard-widgets | `^13.0 \|\| ^14.0` | 8 | Triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, dead code, ttt rule, providesPackages. Constraint floor `^13.0` is below 13.4 LTS. Per #3, its locked `typo3/class-alias-loader` < 1.2.2 hides vendor from the dead code detector: update before measuring |
+| typo3-backend-themes | `^14.3.12` | 8 | Triggers, no `security.yml`, pins, PHP 8.6 in matrix, PHPUnit strictness, `LICENSE` → `LICENSE.md`, dead code, ttt rule, CGL lock |
+| typo3-blueprints (private) | `^13.4 \|\| ^14.0` | 8 | Triggers, pins 0.1.0 to 1.1.0 mixed, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8, preset 0.5, functional tests not in `composer test` |
+| typo3-translation-validator (private) | `^13.4 \|\| ^14.3` | 8 | Triggers, no `security.yml`, pins, PHP 8.6, PHPUnit strictness, `composer-require-checker.json`, no `AGENTS.md`, dead code, no ttt, preset 0.4, CGL lock |
 
-## Wave 3: legacy
+## Wave 3: larger gaps
 
-| Repository | Findings |
-|------------|----------|
-| typo3-heatmap | Root CGL configs, no `Tests/CGL`, TYPO3 `^12.0 \|\| ^13.0`, PHP max 8.4, JS tooling |
-| typo3-natural-language-query | Root CGL configs, no `.github`, no `composer.lock`, no license in `composer.json` |
-| typo3-todo-list | Vendor `kmi/`, root CGL configs, no `.github`, Svelte build tooling |
-| typo3-eval-additions | Vendor `kmi/`, no `.github`, no `ext_emconf.php`, no license in `composer.json` |
+| Repository | TYPO3 | Level | Gaps |
+|------------|-------|-------|------|
+| typo3-page-metrics | `^13.4 \|\| ^14.0` | 8 | Own test workflow instead of `tests-typo3`, triggers, pins 0.1.0, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, ttt 0.4, preset 0.4, CGL lock, functional tests not in `composer test` |
+| typo3-mcp-server-content-planner | `^13.4 \|\| ^14.3` | 6 | Level 6, triggers, pins 0.1.0, PHP 8.6, PHPUnit strictness, dead code, no ttt, preset 0.6, CGL lock, providesPackages |
 
-For wave 3, decide per repo first: adopt, archive, or leave as is.
+## Outside the template scope
+
+The template targets `konradmichalik/typo3-*`. These extensions belong to other vendors and use the same tooling, so the findings are listed for reference. Adopting them needs `vendor`, `php_namespace`, `author_*` and the CODEOWNERS answers changed.
+
+| Repository | TYPO3 | Level | Gaps |
+|------------|-------|-------|------|
+| move-elevator/typo3-image-compression | `^12.4 \|\| ^13.4 \|\| ^14.3` | 8 | TYPO3 12 (outside the validator), triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, `FunctionalTests.xml`, `composer-require-checker.json`, providesPackages, baseline 67 |
+| move-elevator/typo3-login-warning | `^12.0 \|\| ^13.0 \|\| ^14.3` | 8 | TYPO3 12, triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, root dependency configs, providesPackages. Branch protection requires `cgl / cgl` on pull requests |
+| move-elevator/typo3-pulse | `^13.4 \|\| ^14.3` | 8 | Pins 0.0.1, triggers, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, no ttt, preset 0.3, CGL lock, providesPackages |
+| move-elevator/typo3-toolbox | `^14.3` | 8 | Own test workflow, pins 0.1.0, no `security.yml`, PHP `^8.4`, no `AGENTS.md`, no ttt, CGL lock, providesPackages |
+| xima-media/xima-typo3-content-planner | `^13.4 \|\| ^14.3` | ? | `tests.yml` pinned to an untagged `main` commit, PHPStan level not set in `phpstan.neon`, baseline 230, PHPUnit strictness, `composer-require-checker.json`, no ttt, providesPackages |
+| xima-media/xima-typo3-frontend-edit | `^13.4 \|\| ^14.0` | 8 | Pins, PHPUnit strictness, `composer-require-checker.json`, ttt 0.8 and rule, preset 0.6, providesPackages |
+
+## Archived
+
+typo3-heatmap, typo3-natural-language-query, typo3-todo-list, typo3-eval-additions and typo3-bot-inspect are archived on GitHub and out of scope.

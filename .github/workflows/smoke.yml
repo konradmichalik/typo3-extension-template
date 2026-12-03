@@ -2,11 +2,17 @@ name: Smoke test
 
 on:
   push:
-  pull_request:
+    branches: [main]
+  pull_request: ~
+
+permissions: {}
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -15,20 +21,22 @@ jobs:
             data: |
               extension_key=typo3_smoke_a
               title=Smoke A
-              description=Smoke test extension A
+              description=Smoke test extension A.
           - name: custom
             data: |
               extension_key=typo3_smoke_b
               title=Smoke B
-              description=Smoke test extension B
+              description=Smoke test extension B.
               typo3_constraint=^14.3.6
               functional_tests=false
               typoscript=true
               ter_publish=false
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           extensions: mbstring, xml, zip, intl, gd, soap, opcache, pdo_sqlite
@@ -51,16 +59,12 @@ jobs:
           done <<< "$RENDER_DATA"
           copier copy --defaults "${args[@]}" . "${{ runner.temp }}/${{ matrix.name }}"
           cd "${{ runner.temp }}/${{ matrix.name }}"
-          git init -q
+          git init -q -b main
           git add -A
 
       - name: Install dependencies
         working-directory: ${{ runner.temp }}/${{ matrix.name }}
-        run: |
-          composer install --no-interaction
-          # First install occasionally finishes before the isolated Tests/CGL
-          # toolchain is in place; a second pass is a no-op otherwise.
-          composer install --no-interaction
+        run: composer install --no-interaction
 
       - name: Lint
         working-directory: ${{ runner.temp }}/${{ matrix.name }}
@@ -69,6 +73,14 @@ jobs:
       - name: Static code analysis
         working-directory: ${{ runner.temp }}/${{ matrix.name }}
         run: composer cgl sca
+
+      - name: Dependency analysis
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: composer cgl analyze
+
+      - name: Rector
+        working-directory: ${{ runner.temp }}/${{ matrix.name }}
+        run: composer cgl migration:rector -- --dry-run
 
       - name: Tests
         working-directory: ${{ runner.temp }}/${{ matrix.name }}

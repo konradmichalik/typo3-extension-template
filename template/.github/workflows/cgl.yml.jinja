@@ -1,0 +1,17 @@
+name: CGL
+on:
+  push:
+    branches: [main, 'renovate/**']
+  pull_request: ~
+
+permissions: {}
+
+jobs:
+  cgl:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/cgl-test.yml@21f96a9f6acbd5c07ae8895aec8194daa9cc35d5 # 1.1.0
+    permissions:
+      contents: read
+    with:
+      extra-lint-scripts: '[% if typoscript %]["lint:language", "lint:typoscript"][% else %]["lint:language"][% endif %]'
+[% if sca_typo3_version %]      sca-typo3-version: '[[ sca_typo3_version ]]'
+[% endif %]

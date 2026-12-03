@@ -24,9 +24,11 @@ docs/               Markdown documentation (see below)
 .ddev/              managed by the DDEV add-on, never by the template
 ```
 
-Root files: `composer.json`, `ext_emconf.php`, `phpunit.xml`, `phpunit.functional.xml` (optional), `packaging_exclude.php`, `composer-require-checker.json`, `composer-unused.php`, `renovate.json`, `version-bumper.yaml`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, `LICENSE.md`, `.editorconfig`, `.gitattributes`, `.gitignore`, `.copier-answers.yml`.
+Root files: `composer.json`, `ext_emconf.php`, `phpunit.xml`, `phpunit.functional.xml` (optional), `packaging_exclude.php`, `renovate.json`, `version-bumper.yaml`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, `LICENSE.md`, `AGENTS.md`, `CLAUDE.md`, `.editorconfig`, `.gitattributes`, `.gitignore`, `.copier-answers.yml`.
 
-Not allowed in the root: `php-cs-fixer.php`, `phpstan.neon`, `rector.php`, `FunctionalTests.xml`. Their job is done by `Tests/CGL/` and `phpunit.functional.xml`.
+Not allowed in the root: `php-cs-fixer.php`, `phpstan.neon`, `rector.php`, `FunctionalTests.xml`, `composer-require-checker.json`, `composer-unused.php`. Their job is done by `Tests/CGL/` and `phpunit.functional.xml`.
+
+`AGENTS.md` is the single source of agent instructions, `CLAUDE.md` only contains `@AGENTS.md`. The template creates `AGENTS.md` once with the shared tooling rules; the project overview and structure are filled in per extension, and `copier update` never touches it again.
 
 ## Code quality
 
@@ -36,40 +38,53 @@ All tools live in `Tests/CGL/composer.json` and are called through `composer cgl
 |-------|---------|
 | `lint` | `lint:composer`, `lint:editorconfig`, `lint:language`, `lint:php`, `lint:typoscript` (only with TypoScript) |
 | `fix` | `fix:composer`, `fix:editorconfig`, `fix:php` |
-| `sca` | `sca:php` (PHPStan level 8 via `konradmichalik/phpstan-typo3-preset`) |
+| `sca` | `sca:php` (PHPStan level 8 via `konradmichalik/phpstan-typo3-preset`, with dead code detection and the ttt rule) |
 | `analyze` | `analyze:dependencies` (shipmonk/composer-dependency-analyser) |
 | `migration` | `migration:rector` |
 
-`composer-require-checker.json` and `composer-unused.php` stay in the root because the reusable CGL workflow runs both tools there. Runtime-only dependencies get a named filter in `composer-unused.php` with a comment.
+`Tests/CGL/composer-dependency-analyser.php` is the only dependency check (`shipmonk/composer-dependency-analyser`, called through `composer cgl analyze`). Exceptions there get a comment. While `Classes/` holds no PHP file yet, the config ignores the unused `typo3/cms-core`; the analyser fails on ignores that never match, so the exception switches itself off with the first class.
 
-The CGL workflow runs `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`. `lint:language` and `lint:typoscript` run locally only.
+`Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` is capped at `~2.8.5` until `ssch/typo3-rector` supports 2.9; drop the cap then.
 
-Every script listed in a group must be defined. `CONTRIBUTING.md` lists exactly the scripts that exist.
+The CGL workflow runs `analyze`, `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`, plus `lint:language` (and `lint:typoscript` with TypoScript) through `extra-lint-scripts`. With two supported majors, `sca-typo3-version` runs PHPStan a second time against the lowest major; the `cgl` job analyses the locked (highest) one.
 
-Exceptions in `Tests/CGL/phpstan.neon` go below the marked line, each with a comment explaining why. New errors go to the baseline only as a last resort.
+Every script listed in a group must be defined. `CONTRIBUTING.md` lists exactly the scripts that exist. A linter package is only required together with its script (`helmich/typo3-typoscript-lint` only with TypoScript).
+
+### PHPStan
+
+* Level 8 for every extension. `max` is allowed where an extension already reaches it; do not lower it
+* `phpstan.neon` includes the preset, `phpstan/phpstan-phpunit`, `shipmonk/dead-code-detector`, `konradmichalik/phpstan-typo3-dead-code` and the ttt extension from the root `vendor/` (ttt is a root dev dependency, so the CGL project does not need it and avoids its `typo3/cms-core` conflict)
+* `sca:php` passes `--autoload-file=../../vendor/autoload.php`, otherwise the dead code detector does not recognise overrides of project dependencies
+* `../../Configuration` stays in `paths` (route targets, TCA callbacks, TypoScript `userFunc`). Add `../../ext_localconf.php` once the extension has one
+* Public API that nothing in the repository calls gets `@api`. `shipmonkDeadCode.detect.deadProperties.neverRead` stays on; value objects read by Fluid or serialisation get a scoped ignore
+* Exceptions go below the marked line in `phpstan.neon`, each scoped by identifier and path, each with a comment explaining why. This includes overriding a preset limit such as `cognitive_complexity`
+* The baseline is for existing code only: when adopting the template or a new preset version. New code never goes into the baseline. Shrink it whenever code around an entry changes
 
 ## Tests
 
-Root `composer.json` scripts: `test`, `test:unit`, `test:coverage`, plus `test:functional` when functional tests exist. `konradmichalik/ttt` is registered as PHPUnit extension in `phpunit.xml`. Both PHPUnit configs set `failOnWarning` and `failOnRisky`; functional tests default to SQLite (`typo3DatabaseDriver=pdo_sqlite`, overridable via environment), so they run locally and in CI without a database service.
+Root `composer.json` scripts: `test`, `test:unit`, `test:coverage`, plus `test:functional` when functional tests exist. `konradmichalik/ttt` is registered as PHPUnit extension in `phpunit.xml`; tests set global state through its attributes, never by hand. Both PHPUnit configs set `failOnWarning` and `failOnRisky`; functional tests default to SQLite (`typo3DatabaseDriver=pdo_sqlite`, overridable via environment), so they run locally and in CI without a database service.
 
 The reusable test workflow calls exactly two scripts: `composer test` in the matrix and `composer test:coverage` for Coveralls. It starts MySQL for that purpose. So with functional tests, `test` runs unit **and** functional tests, and `test:coverage` merges both via `phpunit/phpcov` into `.Build/coverage/clover.xml`. A functional suite that is not part of these two scripts never runs in CI.
 
 ## CI
 
-Workflows only call `konradmichalik/reusable-github-actions`, pinned to a commit SHA with the version as comment. Pin bumps happen in the template, then roll out via `copier update`. Workflow files: `cgl.yml`, `tests.yml`, `security.yml`, `scorecard.yml`, `pr-labels.yml`, `release.yml` (only with TER publishing).
+Workflows only call `konradmichalik/reusable-github-actions`, pinned to a commit SHA with the version as comment. Pin bumps happen in the template, then roll out via `copier update`. Workflow files: `cgl.yml`, `tests.yml`, `security.yml`, `scorecard.yml`, `pr-labels.yml`, `release.yml` (only with TER publishing). Every caller starts from `permissions: {}` and grants per job.
 
-The release notes are generated by GitHub and sorted by label. `pr-labels.yml` sets the label from the conventional commit type of the pull request title (`feat`, `fix`, `perf`, `docs`, `chore(deps)`, other types as `chore`, the scope `security` and a `!` for breaking changes), `.github/release.yml` maps the labels to the categories. A title without a type ends up in `Other changes`, so use the type on every pull request title.
+`cgl.yml`, `tests.yml` and `security.yml` follow the caller trigger convention of reusable-github-actions: `push` on `main` and `renovate/**`, plus `pull_request`. Not `push` on `'**'`, which runs every pull request twice. `scorecard.yml` runs on `main`, weekly and on demand only.
+
+The release notes are generated by GitHub and sorted by label. `pr-labels.yml` sets the label from the conventional commit type of the pull request title (`feat`, `fix`, `perf`, `docs`, `chore(deps)`, `build`, `ci`, `refactor`, `release`, `style`, `test` and `chore` as `chore`, the scope `security` and a `!` for breaking changes), `.github/release.yml` maps the labels to the categories. A title without a known type ends up in `Other changes`, so use the type on every pull request title.
 
 ## Versions
 
-* PHP constraint in `composer.json`: tilde list (`~8.2.0 || ~8.3.0 || …`); in `ext_emconf.php`: range (`8.2.0-8.5.99`)
+* PHP constraint in `composer.json`: tilde list (`~8.2.0 || ~8.3.0 || …`); in `ext_emconf.php`: range (`8.2.0-8.6.99`)
 * TYPO3 constraint: caret ranges per major, patch floors allowed (`^13.4 || ^14.3.6`). `ext_emconf.php` takes the lowest floor and the highest major (`13.4.0-14.99.99`); it cannot express gaps between majors
-* Dev-only core packages (`cms-base-distribution`, `cms-lowlevel`) use plain major floors (`^13.4 || ^14.0`)
-* CI matrix: every floor plus the latest minor of each major
+* Dev-only core packages (`cms-base-distribution`, `cms-lowlevel`) use the floors without patch level (`^13.4 || ^14.3` for `^13.4 || ^14.3.6`)
+* CI matrix: one entry per major, the floor's `major.minor`. Each entry is installed as `^<entry>`, so the highest jobs reach the latest release and the lowest jobs the floor
+* PHP: every version from the lowest supported one up to 8.6
 * Rector's TYPO3 level set is the **lowest** supported major. A higher level migrates code to APIs the lowest major does not have
 * Constraints, CI matrix and Rector level change together, through the Copier answers
 
-TYPO3 14.3 deprecates `ext_emconf.php` in favour of `version` and `providesPackages` in `composer.json` (`extra.typo3/cms`). The template still generates `ext_emconf.php` unconditionally because TYPO3 13 requires it; every 14.3+ extension will show a deprecation notice in functional tests until the two majors can be decoupled. Not fixed yet, revisit once TYPO3 13 support is dropped from the template or the composer-only path is confirmed safe for dual-major extensions.
+TYPO3 14.3 deprecates `ext_emconf.php` in favour of `version` and `providesPackages` in `composer.json` (`extra.typo3/cms`). The template generates both: TYPO3 13 and TER still read `ext_emconf.php`, TYPO3 14.3 reads `composer.json` and skips `ext_emconf.php` once both keys are present (`PackageManager::isComposerOnlyCapable()`), so functional tests run without the deprecation. The `typo3-extension` preset of version-bumper keeps both versions in sync on release. Drop `ext_emconf.php` once TYPO3 13 support ends.
 
 ### Renovate and the template
 
