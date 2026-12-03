@@ -200,25 +200,27 @@ typo3_emconf:
   default: >-
     [% set f = typo3_floors[0].split('.') %][[ f[0] ]].[[ f[1] ]].[[ f[2] if f | length > 2 else '0' ]]-[[ typo3_majors[-1] ]].99.99
 
-# CI matrix: one entry per major. Each entry is installed as ^<entry>, so the
-# highest jobs reach the latest release and the lowest jobs the floor.
+# LTS minor per major, e.g. ["13.4", "14.3"] for ^13.4 || ^14.0
+typo3_lts_minors:
+  type: json
+  when: false
+  default: >-
+    [% set out = [] %][% for m in typo3_majors %][% set _ = out.append({'13': '13.4', '14': '14.3'}[m]) %][% endfor %][[ out | tojson ]]
+
+# CI matrix: the LTS minor of each major, also for a floor below it (^14.0).
+# Each entry is installed as ^<entry> next to the constraint, so the highest jobs
+# reach the latest release and the lowest jobs the LTS or the higher floor.
 typo3_test_versions:
   type: str
   when: false
-  default: "[[ typo3_minors | tojson ]]"
+  default: "[[ typo3_lts_minors | tojson ]]"
 
 # The cgl job analyses the locked (highest) major. With two majors, a second
 # job analyses the lowest one.
 sca_typo3_version:
   type: str
   when: false
-  default: "[% if typo3_minors | length > 1 %][[ typo3_minors[0] ]][% endif %]"
-
-typo3_badge:
-  type: str
-  when: false
-  default: >-
-    [% for m in typo3_majors %][[ {'13': '13.4', '14': '14.3'}[m] ]][% if not loop.last %]%20%7C%20[% endif %][% endfor %]
+  default: "[% if typo3_lts_minors | length > 1 %][[ typo3_lts_minors[0] ]][% endif %]"
 
 typo3_requirement:
   type: str
