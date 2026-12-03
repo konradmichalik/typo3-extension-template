@@ -1,0 +1,66 @@
+# AGENTS.md
+
+Guidance for coding agents working in this repository.
+
+## Project overview
+
+TYPO3 extension `[[ extension_key ]]` (`[[ composer_name ]]`). [[ description ]]
+
+- Namespace: `[[ php_namespace ]]\` (PSR-4, `Classes/`)
+- Supported PHP and TYPO3 versions: `require` in `composer.json`
+
+## Structure
+
+- `Classes/`: extension code
+- `Configuration/`: `Services.yaml` and further TYPO3 configuration
+- `Resources/`: templates, language files and public assets
+- `Tests/Unit/`[% if functional_tests %] and `Tests/Functional/`[% endif %]: PHPUnit tests, mirror `Classes/`
+- `Tests/CGL/`: isolated Composer project with the code style, static analysis and migration tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
+- `docs/`: user documentation
+- `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand
+
+## Development commands
+
+Requires [DDEV](https://ddev.readthedocs.io/en/stable/).
+
+```bash
+ddev start
+ddev composer install
+ddev install all                      # TYPO3 instances for every supported major
+ddev composer cgl lint                # Composer, EditorConfig, language files, PHP CS Fixer[% if typoscript %], TypoScript[% endif %]
+ddev composer cgl fix                 # auto-fix
+ddev composer cgl sca                 # PHPStan
+ddev composer cgl migration           # Rector
+ddev composer cgl analyze             # missing and unused Composer dependencies
+```
+
+## Testing
+
+```bash
+ddev composer test                    # [% if functional_tests %]unit and functional tests[% else %]unit tests[% endif %], no coverage
+ddev composer test:unit
+[% if functional_tests %]ddev composer test:functional
+[% endif %]ddev exec "XDEBUG_MODE=coverage composer test:coverage"
+```
+
+Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml`. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand. [% if functional_tests %]Both PHPUnit configs fail[% else %]`phpunit.xml` fails[% endif %] on warnings and risky tests.[% if functional_tests %] Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment.[% endif %]
+
+CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies, plus CGL, a security workflow and OpenSSF Scorecard.
+
+## Code style and static analysis
+
+- `declare(strict_types=1)` in every PHP file, `final readonly` where sensible
+- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset` (`Tests/CGL/.php-cs-fixer.php`). It generates the license header, run `ddev composer cgl fix:php`
+- PHPStan with `konradmichalik/phpstan-typo3-preset`, level 8 or higher (`Tests/CGL/phpstan.neon`). Exceptions go below the marked line with a comment, the baseline is a last resort
+- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) runs inside `sca`. Usages in tests do not count. Public API that nothing in the repository calls needs `@api`
+- The ttt rule `ttt.directGlobalState` flags direct changes of `$GLOBALS`, `putenv()` and singletons in tests. Use the ttt attribute instead
+- Read the current time from the injected `Context` (`$this->context->getAspect('date')`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/`. Tests that reach such code need `#[FreezeTime]` from ttt
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
+- Rector migrates to the lowest supported PHP and TYPO3 versions (`Tests/CGL/rector.php`)
+
+## Git workflow
+
+- Branch from `main`, open a pull request
+- Commit format: `<type>: <description>` with type one of `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `ci`
+- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- No co-author trailers

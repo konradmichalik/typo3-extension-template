@@ -27,17 +27,19 @@ _skip_if_exists:
   - Tests/Unit/**
   - Tests/Functional/**
   - Tests/CGL/phpstan-baseline.neon
-  - composer-require-checker.json
-  - composer-unused.php
+  - AGENTS.md
+  - CLAUDE.md
 
 _message_after_copy: |
   Done. Next steps:
 
-    1. ddev config --auto
-    2. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
-    3. ddev start && ddev composer install
-    4. ddev composer cgl fix && ddev composer cgl lint && ddev composer cgl sca
-    5. Review `git diff` (existing repos: restore project-specific content)
+    1. git init -b main (EditorConfig lint only checks files known to git)
+    2. ddev config --auto
+    3. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
+    4. ddev start && ddev composer install
+    5. ddev composer cgl fix && ddev composer cgl lint && ddev composer cgl sca && ddev composer test
+    6. Fill in AGENTS.md (project overview and structure)
+    7. Review `git diff` (existing repos: restore project-specific content)
 
   Later: `copier update` pulls template changes into this repo.
 
@@ -112,20 +114,20 @@ icon_file:
 typo3_constraint:
   type: str
   help: Composer constraint for typo3/cms-core, caret ranges joined by " || " (e.g. ^13.4 || ^14.3.6)
-  default: "^13.4 || ^14.0"
+  default: "^13.4 || ^14.3"
   validator: >-
-    [% set ns = namespace(bad=false) %][% for part in typo3_constraint.split(' || ') %][% set v = part.strip()[1:].split('.') %][% if part.strip()[:1] != '^' or v | length < 2 or v | length > 3 or not (v | join('')).isdigit() or v[0] not in ['13', '14'] %][% set ns.bad = true %][% endif %][% endfor %][% if ns.bad %]Use caret ranges for TYPO3 13/14 joined by " || ", e.g. ^13.4 || ^14.0[% endif %]
+    [% set ns = namespace(bad=false) %][% for part in typo3_constraint.split(' || ') %][% set v = part.strip()[1:].split('.') %][% if part.strip()[:1] != '^' or v | length < 2 or v | length > 3 or not (v | join('')).isdigit() or v[0] not in ['13', '14'] %][% set ns.bad = true %][% endif %][% endfor %][% if ns.bad %]Use caret ranges for TYPO3 13/14 joined by " || ", e.g. ^13.4 || ^14.3[% endif %]
 
 php_min:
   type: str
   help: Lowest supported PHP version
   default: "8.2"
-  choices: ["8.2", "8.3", "8.4"]
+  choices: ["8.2", "8.3", "8.4", "8.5"]
 
 php_max:
   type: str
   help: Highest supported PHP version
-  default: "8.5"
+  default: "8.6"
   when: false
 
 # --- Features -------------------------------------------------------------
@@ -152,13 +154,13 @@ php_versions:
   type: json
   when: false
   default: >-
-    [% set all = ['8.2', '8.3', '8.4', '8.5'] %][[ all[all.index(php_min):all.index(php_max) + 1] | tojson ]]
+    [% set all = ['8.2', '8.3', '8.4', '8.5', '8.6'] %][[ all[all.index(php_min):all.index(php_max) + 1] | tojson ]]
 
 php_constraint:
   type: str
   when: false
   default: >-
-    [% set all = ['8.2', '8.3', '8.4', '8.5'] %][% for v in all[all.index(php_min):all.index(php_max) + 1] %]~[[ v ]].0[% if not loop.last %] || [% endif %][% endfor %]
+    [% for v in php_versions %]~[[ v ]].0[% if not loop.last %] || [% endif %][% endfor %]
 
 php_emconf:
   type: str
@@ -177,13 +179,20 @@ typo3_majors:
   default: >-
     [% set ms = [] %][% for f in typo3_floors %][% set _ = ms.append(f.split('.')[0]) %][% endfor %][[ ms | tojson ]]
 
+# Lowest supported major.minor per major, e.g. ["13.4", "14.3"] for ^13.4 || ^14.3.6
+typo3_minors:
+  type: json
+  when: false
+  default: >-
+    [% set out = [] %][% for f in typo3_floors %][% set _ = out.append(f.split('.')[:2] | join('.')) %][% endfor %][[ out | tojson ]]
+
 # Constraint for dev-only core packages (cms-base-distribution, cms-lowlevel),
 # which do not follow every core patch release.
 typo3_dev_constraint:
   type: str
   when: false
   default: >-
-    [% for m in typo3_majors %]^[[ {'13': '13.4', '14': '14.0'}[m] ]][% if not loop.last %] || [% endif %][% endfor %]
+    [% for mm in typo3_minors %]^[[ mm ]][% if not loop.last %] || [% endif %][% endfor %]
 
 typo3_emconf:
   type: str
@@ -191,12 +200,19 @@ typo3_emconf:
   default: >-
     [% set f = typo3_floors[0].split('.') %][[ f[0] ]].[[ f[1] ]].[[ f[2] if f | length > 2 else '0' ]]-[[ typo3_majors[-1] ]].99.99
 
-# CI matrix: each floor (major.minor) plus the latest minor of every major.
+# CI matrix: one entry per major. Each entry is installed as ^<entry>, so the
+# highest jobs reach the latest release and the lowest jobs the floor.
 typo3_test_versions:
   type: str
   when: false
-  default: >-
-    [% set out = [] %][% for f in typo3_floors %][% set mm = f.split('.')[:2] | join('.') %][% if mm not in out %][% set _ = out.append(mm) %][% endif %][% set latest = {'13': '13.4', '14': '14.3'}[f.split('.')[0]] %][% if latest not in out %][% set _ = out.append(latest) %][% endif %][% endfor %][[ out | tojson ]]
+  default: "[[ typo3_minors | tojson ]]"
+
+# The cgl job analyses the locked (highest) major. With two majors, a second
+# job analyses the lowest one.
+sca_typo3_version:
+  type: str
+  when: false
+  default: "[% if typo3_minors | length > 1 %][[ typo3_minors[0] ]][% endif %]"
 
 typo3_badge:
   type: str
@@ -208,7 +224,7 @@ typo3_requirement:
   type: str
   when: false
   default: >-
-    TYPO3 [% for f in typo3_floors %][% set n = f[:-2] if f.count('.') == 2 and f.endswith('.0') else f %][% if n == '13.4' %]13.4 LTS[% elif n == '14.0' %]14.x[% else %][[ n ]]+[% endif %][% if not loop.last %] or [% endif %][% endfor %]
+    TYPO3 [% for f in typo3_floors %][% set n = f[:-2] if f.count('.') == 2 and f.endswith('.0') else f %][% if n in ['13.4', '14.3'] %][[ n ]] LTS[% elif n == '14.0' %]14.x[% else %][[ n ]]+[% endif %][% if not loop.last %] or [% endif %][% endfor %]
 
 rector_typo3_level:
   type: str
