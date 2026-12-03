@@ -9,7 +9,7 @@
 [![Supported TYPO3 versions](https://typo3-badges.dev/badge/[[ extension_key ]]/typo3/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
 [% else -%]
 [![Latest Stable Version](https://img.shields.io/packagist/v/[[ composer_name ]]?label=version&logo=packagist)](https://packagist.org/packages/[[ composer_name ]])
-![TYPO3](https://img.shields.io/badge/TYPO3-[[ typo3_badge ]]-orange.svg)
+[![Supported TYPO3 versions](https://img.shields.io/packagist/dependency-v/[[ composer_name ]]/typo3/cms-core?label=TYPO3&logo=typo3)](https://packagist.org/packages/[[ composer_name ]])
 [% endif -%]
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/[[ composer_name ]]/php?logo=php)](https://packagist.org/packages/[[ composer_name ]])
 [![Coverage](https://coveralls.io/repos/github/[[ vendor ]]/[[ repository_name ]]/badge.svg?branch=main)](https://coveralls.io/github/[[ vendor ]]/[[ repository_name ]])
@@ -23,8 +23,7 @@
 
 <!-- Optional: one screenshot or screencast from docs/images/ -->
 
-> [!NOTE]
-> Why does this extension exist? Describe the problem it solves in two or three sentences.
+Why does this extension exist? In two to four sentences: what was missing in TYPO3, why the obvious alternative falls short, and what this extension does instead.
 
 ## ✨ Features
 
@@ -40,7 +39,9 @@
 
 ### Composer
 
+[% if ter_publish -%]
 [![Packagist](https://img.shields.io/packagist/v/[[ composer_name ]]?label=version&logo=packagist)](https://packagist.org/packages/[[ composer_name ]])
+[% endif -%]
 [![Packagist Downloads](https://img.shields.io/packagist/dt/[[ composer_name ]]?color=brightgreen)](https://packagist.org/packages/[[ composer_name ]])
 
 ```bash
@@ -49,14 +50,17 @@ composer require [[ composer_name ]]
 [% if ter_publish %]
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/[[ extension_key ]]/version/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
 [![TER downloads](https://typo3-badges.dev/badge/[[ extension_key ]]/downloads/shields.svg)](https://extensions.typo3.org/extension/[[ extension_key ]])
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/[[ extension_key ]]).
 [% endif %]
 ## 🚀 Quick start
 
-The shortest path from installation to a visible result. Link to [`docs/`](docs/README.md) for everything beyond that.
+```php
+// The shortest working example, with real class and table names from a plausible project.
+```
+
+One sentence naming the result. Everything beyond this path goes to [`docs/`](docs/README.md).
 
 ## 📚 Documentation
 

@@ -5,7 +5,7 @@ Audit of 2026-12-03: fresh clones of `main` of every maintained extension, compa
 Gaps that affect almost every repository:
 
 * No repository except typo3-letterbox has a `.copier-answers.yml`, so `copier update` cannot reach them yet. Adopting means `copier copy --overwrite` once (see `AGENTS.md`)
-* reusable-github-actions pins are mixed: `pr-labels.yml` is on 1.1.0, the other workflows mostly on 1.0.0. The template pins 1.1.0 everywhere
+* reusable-github-actions pins are mixed: `pr-labels.yml` is on 1.1.0, the other workflows mostly on 1.0.0. The template pins 1.1.1 everywhere. `pr-labels.yml` has to trigger on `pull_request`, `pull_request_target` is blocked (reusable-github-actions#116)
 * `security.yml` still runs on `push: '**'` in most repositories, also where `cgl.yml` and `tests.yml` already follow the trigger convention
 * `extra.typo3/cms.version` and `providesPackages` are missing in 13 repositories, so their functional tests report the `ext_emconf.php` deprecation on TYPO3 14.3
 
@@ -13,13 +13,13 @@ Gaps that affect almost every repository:
 
 | Repository | Template | Notes |
 |------------|----------|-------|
-| typo3-letterbox | 0.1.0 | konradmichalik/typo3-letterbox#7. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off. `_src_path` is still a local path |
+| typo3-letterbox | 0.1.0 | konradmichalik/typo3-letterbox#7. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off. `_src_path` is still a local path. `pr-labels.yml` still on `pull_request_target` and 1.1.0, fixed by the next `copier update` |
+| typo3-routing | 0.1.0 | konradmichalik/typo3-routing#243. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. 3 phpstan-phpunit findings in the baseline. Pins 1.1.1 and the `pull_request` trigger taken ahead of the template |
 
 ## Wave 1: close to the standard
 
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
-| typo3-routing | `^13.4 \|\| ^14.0` | 8 | security.yml trigger, pins, providesPackages |
 | typo3-request-profiler | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins, providesPackages |
 | typo3-pagetree-facets | `^13.4.0 \|\| ^14.3.6` | 8 | security.yml trigger, pins. PHP 8.6 cells excluded in the matrix |
 | typo3-dump-server | `^11.5 \|\| … \|\| ^14.0` | max | security.yml trigger, pins, providesPackages. Supports TYPO3 11 and 12, which the template's `typo3_constraint` validator rejects: adopt by hand or keep outside Copier |

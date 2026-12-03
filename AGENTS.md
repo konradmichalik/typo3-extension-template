@@ -35,7 +35,7 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 * `AGENTS.md` and `CLAUDE.md` (Copier keeps existing ones). Add the shared sections of `template/AGENTS.md.jinja` that are missing. If the instructions live in `CLAUDE.md`, move them into `AGENTS.md` and reduce `CLAUDE.md` to `@AGENTS.md`
 * `extra.typo3/cms.version` in `composer.json`: set it to the current release, not `0.1.0`
 * A higher PHPStan level (`max`)
-* README content inside the fixed section order: description, screenshot, NOTE, features, quick start, optional topic sections, credits
+* README content inside the fixed section order: description, screenshot, motivation, features, quick start, optional topic sections, credits. A `> [!NOTE]` with the motivation becomes plain prose (see CONVENTIONS.md)
 * Extra CONTRIBUTING sections that document real project workflows (e.g. benchmarks)
 * Extra DDEV services (`.ddev/docker-compose.<name>.yaml`)
 * The existing extension icon (set `icon_file` accordingly)
@@ -57,7 +57,8 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 ## Afterwards
 
 * Delete `.gitkeep` files Copier created in directories that already have content (`Classes/`, `Tests/Unit/`, `Tests/Functional/`, `docs/images/`)
-* Raised constraints make the root `composer.lock` outdated. Update the changed packages with `ddev composer update --with-all-dependencies <packages>`. If Composer refuses locked TYPO3 versions because of security advisories, add `"typo3/*"` to the update instead of ignoring the advisories
+* Delete leftover root caches (`.php-cs-fixer.cache`, `.phpunit.result.cache`, `.phpunit.cache/`). The template writes them to `Tests/CGL/` and `.Build/` and no longer ignores them in the root
+* Raised constraints make the root `composer.lock` outdated. If the locked versions still satisfy them, `ddev composer update --lock` only refreshes the hash; an update with all dependencies would pull in unrelated majors (typo3-routing: guzzle 7 to 8). Otherwise update the changed packages with `ddev composer update --with-all-dependencies <packages>`. If Composer refuses locked TYPO3 versions because of security advisories, add `"typo3/*"` to the update instead of ignoring the advisories
 * Run the tests right after `ddev composer cgl fix`. php-cs-fixer-preset 0.4 turns `assertEquals` into `assertSame` (`php_unit_strict`), which breaks tests that compare different instances by value. Then turn the rule off in `Tests/CGL/.php-cs-fixer.php` with a comment instead of rewriting the tests (see typo3-outbound, typo3-letterbox)
 * With two supported majors, CI runs PHPStan a second time against the lowest one (`sca-typo3-version`). Code behind a version check that uses APIs of the newer major fails there. Add `Tests/CGL/phpstan.typo3-<major>.neon` that includes `phpstan.neon` and holds scoped ignores with a reason, a script `sca:php:typo3-<major>` (`@sca:php --configuration=phpstan.typo3-<major>.neon`) and `sca-typo3-script` in `cgl.yml` (see typo3-pagetree-facets, typo3-letterbox). A class that implements an interface missing in that major cannot be ignored, exclude it with `excludePaths`. Check it locally with `ddev composer update --with="typo3/cms-core:^<floor>"`, then restore `composer.lock`
 * `phpunit.xml` now sets `failOnWarning` and `failOnRisky`. If existing tests start failing because of that, fix the tests or report it; do not remove the flags silently
