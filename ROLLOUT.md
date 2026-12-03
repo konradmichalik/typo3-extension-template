@@ -9,6 +9,12 @@ Gaps that affect almost every repository:
 * `security.yml` still runs on `push: '**'` in most repositories, also where `cgl.yml` and `tests.yml` already follow the trigger convention
 * `extra.typo3/cms.version` and `providesPackages` are missing in 13 repositories, so their functional tests report the `ext_emconf.php` deprecation on TYPO3 14.3
 
+## Done
+
+| Repository | Template | Notes |
+|------------|----------|-------|
+| typo3-letterbox | 0.1.0 | konradmichalik/typo3-letterbox#7. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off. `_src_path` is still a local path |
+
 ## Wave 1: close to the standard
 
 | Repository | TYPO3 | Level | Gaps |
@@ -26,7 +32,6 @@ Gaps that affect almost every repository:
 
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
-| typo3-letterbox | `^13.4 \|\| ^14.0` | 8 | Only Copier repository: test `copier update` here first. Triggers, pins, PHP 8.6, root dependency configs, dead code, ttt 0.4 and rule, preset 0.4, CGL lock |
 | typo3-letter-avatar | `^13.4 \|\| ^14.0` | 8 | Pins, PHP 8.6 in matrix, `failOnWarning`/`failOnRisky`, `composer-require-checker.json`, dead code, ttt rule, providesPackages, baseline 86 |
 | typo3-outbound | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins 0.2.0, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8 and rule, preset 0.6, functional tests not in `composer test` |
 | typo3-solr-dashboard-widgets | `^13.0 \|\| ^14.0` | 8 | Triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, dead code, ttt rule, providesPackages. Constraint floor `^13.0` is below 13.4 LTS. Per #3, its locked `typo3/class-alias-loader` < 1.2.2 hides vendor from the dead code detector: update before measuring |
