@@ -106,20 +106,20 @@ Rules:
 
 ## README
 
-Fixed section order. Optional sections are marked; no other H2 sections before *Documentation*.
+Fixed section order. Optional sections are marked; no other H2 sections before *Documentation*. Emoji only on H2.
 
 1. Centered header: icon, `# TYPO3 extension \`key\``, badge row
-2. One-sentence description, optional screenshot from `docs/images/`, `> [!NOTE]` with the motivation
+2. One-sentence description, optional screenshot from `docs/images/`, then the motivation as plain prose without a heading or admonition: two to four sentences on what was missing, why the obvious alternative falls short and what the extension does instead. Readers skip boxes and sections, not the first paragraph
 3. `## ✨ Features`
 4. `## 🔥 Installation` with `### Requirements`, optional `### Compatibility` (version table, only with more than one maintained major), `### Composer`, `### TER`, optional `### Setup`
 5. `## 🚀 Quick start`: the shortest path to a visible result, nothing more
-6. Optional topic sections (`## 🧰 Configuration`, `## ⚡ Usage`, …) only if `docs/` would be overkill; otherwise link to `docs/`
+6. Optional topic sections only if `docs/` would be overkill, otherwise link to `docs/`: `## ⚡ Usage`, `## ⚙️ Configuration`, `## 📖 How it works` (only where the mechanism is not obvious), `## 🔗 Related` (sibling extensions)
 7. `## 📚 Documentation`: link to `docs/README.md`
 8. `## 🧑‍💻 Contributing`
 9. Optional `## 💎 Credits`
 10. `## ⭐ License`
 
-Badge row, in this order: TER version, supported TYPO3 versions (typo3-badges, dynamic), PHP (Packagist), Coverage, CGL, Tests, License. Without TER: Packagist version and a static TYPO3 badge instead of the first two.
+Badge row, in this order: TER version, supported TYPO3 versions (typo3-badges), PHP (Packagist), Coverage, CGL, Tests, License. Without TER: Packagist version and the `typo3/cms-core` constraint from Packagist instead of the first two. Every badge reads the manifest or a registry, none is a hand-written version string. The TER section carries only the downloads badge, the version is already in the header
 
 ## Documentation
 

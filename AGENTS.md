@@ -35,7 +35,7 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 * `AGENTS.md` and `CLAUDE.md` (Copier keeps existing ones). Add the shared sections of `template/AGENTS.md.jinja` that are missing. If the instructions live in `CLAUDE.md`, move them into `AGENTS.md` and reduce `CLAUDE.md` to `@AGENTS.md`
 * `extra.typo3/cms.version` in `composer.json`: set it to the current release, not `0.1.0`
 * A higher PHPStan level (`max`)
-* README content inside the fixed section order: description, screenshot, NOTE, features, quick start, optional topic sections, credits
+* README content inside the fixed section order: description, screenshot, motivation, features, quick start, optional topic sections, credits. A `> [!NOTE]` with the motivation becomes plain prose (see CONVENTIONS.md)
 * Extra CONTRIBUTING sections that document real project workflows (e.g. benchmarks)
 * Extra DDEV services (`.ddev/docker-compose.<name>.yaml`)
 * The existing extension icon (set `icon_file` accordingly)
