@@ -75,7 +75,7 @@ Copier renders the old and the new template version and applies the difference a
 | `typoscript` | no | TypoScript lint, locally and in CI |
 | `ter_publish` | yes | Release workflow, TER badges |
 
-Other vendors need `vendor`, `composer_name`, `php_namespace` and the author answers changed. The CODEOWNERS entry follows `vendor`.
+Other vendors need `vendor`, `php_namespace` and the author answers changed. `composer_name` and CODEOWNERS follow `vendor`.
 
 ## 🧑‍💻 Contributing
 
