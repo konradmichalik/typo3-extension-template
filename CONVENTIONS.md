@@ -119,7 +119,7 @@ Fixed section order. Optional sections are marked; no other H2 sections before *
 9. Optional `## 💎 Credits`
 10. `## ⭐ License`
 
-Badge row, in this order: TER version, supported TYPO3 versions (typo3-badges), PHP (Packagist), Coverage, CGL, Tests, License. Without TER: Packagist version and the `typo3/cms-core` constraint from Packagist instead of the first two. Every badge reads the manifest or a registry, none is a hand-written version string. The TER section carries only the downloads badge, the version is already in the header
+Badge row, in this order: TER version, supported TYPO3 versions (typo3-badges), PHP (Packagist), Coverage, CGL, Tests, License. Without TER: Packagist version and the `typo3/cms-core` constraint from Packagist instead of the first two. Every badge reads the manifest or a registry, none is a hand-written version string. The TER section, and without TER the Composer section, carries only the downloads badge, the version is already in the header
 
 ## Documentation
 
