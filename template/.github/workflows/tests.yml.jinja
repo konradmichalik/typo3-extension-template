@@ -17,5 +17,5 @@ jobs:
       contents: read
     with:
       php-versions: '[[ php_versions | tojson ]]'
-      typo3-versions: '[[ typo3_test_versions ]]'
+      typo3-versions: '[[ typo3_lts_minors | tojson ]]'
       dependencies: '["highest", "lowest"]'
