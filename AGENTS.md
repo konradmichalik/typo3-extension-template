@@ -7,10 +7,21 @@ You are aligning a TYPO3 extension repository with this template. The standard i
 If `copier` is available:
 
 1. Create a branch `chore/adopt-template`.
-2. Run `copier copy --overwrite <template> .` and answer the questions from the existing `composer.json` and `ext_emconf.php` (extension key, vendor, namespace, title, description, category, the `typo3/cms-core` constraint as is, lowest PHP version, functional tests present, TypoScript present, TER release workflow present, icon file, first copyright year from existing file headers).
+2. Run `copier copy --overwrite git@github.com:konradmichalik/typo3-extension-template.git .` and answer the questions from the existing `composer.json` and `ext_emconf.php` (extension key, vendor, namespace, title, description, category, the `typo3/cms-core` constraint as is, lowest PHP version, functional tests present, TypoScript present, TER release workflow present, icon file, first copyright year from existing file headers).
 3. Review `git diff` file by file and restore project-specific content (see below).
 4. Run `ddev composer cgl fix`, `ddev composer cgl lint`, `ddev composer cgl sca`, `ddev composer cgl analyze`, `ddev composer cgl migration:rector -- --dry-run`, `ddev composer test`.
 5. Commit with `chore: adopt typo3-extension-template`.
+
+## Update an adopted extension
+
+For a repository with `.copier-answers.yml`:
+
+1. Create a branch `chore/template-<version>`.
+2. Run `copier update --vcs-ref <tag> --defaults --skip-answered`. Conflicts appear as merge markers: keep the project-specific side (see below) and take the template side for everything else. `copier update` also deletes files the template dropped; move their exceptions first.
+3. Continue with "Afterwards" below, then run the checks from step 4 above.
+4. Commit with `chore: update to typo3-extension-template <version>`.
+
+`_src_path` in `.copier-answers.yml` must be the Git URL, not a local path, otherwise `copier update` only works on the machine that ran `copier copy`.
 
 ## Fallback: manual alignment
 
@@ -45,9 +56,12 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 
 ## Afterwards
 
-* Delete `.gitkeep` files Copier created in directories that already have content (`Classes/`, `Tests/Unit/`, `Tests/Functional/`)
+* Delete `.gitkeep` files Copier created in directories that already have content (`Classes/`, `Tests/Unit/`, `Tests/Functional/`, `docs/images/`)
+* Raised constraints make the root `composer.lock` outdated. Update the changed packages with `ddev composer update --with-all-dependencies <packages>`. If Composer refuses locked TYPO3 versions because of security advisories, add `"typo3/*"` to the update instead of ignoring the advisories
+* Run the tests right after `ddev composer cgl fix`. php-cs-fixer-preset 0.4 turns `assertEquals` into `assertSame` (`php_unit_strict`), which breaks tests that compare different instances by value. Then turn the rule off in `Tests/CGL/.php-cs-fixer.php` with a comment instead of rewriting the tests (see typo3-outbound, typo3-letterbox)
+* With two supported majors, CI runs PHPStan a second time against the lowest one (`sca-typo3-version`). Code behind a version check that uses APIs of the newer major fails there. Add `Tests/CGL/phpstan.typo3-<major>.neon` that includes `phpstan.neon` and holds scoped ignores with a reason, a script `sca:php:typo3-<major>` (`@sca:php --configuration=phpstan.typo3-<major>.neon`) and `sca-typo3-script` in `cgl.yml` (see typo3-pagetree-facets, typo3-letterbox). A class that implements an interface missing in that major cannot be ignored, exclude it with `excludePaths`. Check it locally with `ddev composer update --with="typo3/cms-core:^<floor>"`, then restore `composer.lock`
 * `phpunit.xml` now sets `failOnWarning` and `failOnRisky`. If existing tests start failing because of that, fix the tests or report it; do not remove the flags silently
-* Dead code detection and the ttt rule report findings in existing code. Fix them, mark public API with `@api`, or add a scoped ignore with a reason. Only findings in existing code may go into the baseline
+* Dead code detection, the ttt rule and newer preset versions report findings in existing code. Fix them, mark public API with `@api`, or add a scoped ignore with a reason. Only findings in existing code may go into the baseline; list the larger groups (exception codes, time calls) as follow-up in the PR
 * Add `../../ext_localconf.php` to `paths` in `Tests/CGL/phpstan.neon` if the file exists
 * Commit the `Tests/CGL/composer.lock` that `ddev composer install` creates
 * Functional tests now default to SQLite and run in `composer test`. If a suite depends on MySQL behaviour, set `typo3DatabaseDriver` accordingly and note it in CONTRIBUTING.md

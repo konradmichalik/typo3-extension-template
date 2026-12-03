@@ -46,7 +46,7 @@ All tools live in `Tests/CGL/composer.json` and are called through `composer cgl
 
 `Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` is capped at `~2.8.5` until `ssch/typo3-rector` supports 2.9; drop the cap then.
 
-The CGL workflow runs `analyze`, `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`, plus `lint:language` (and `lint:typoscript` with TypoScript) through `extra-lint-scripts`. With two supported majors, `sca-typo3-version` runs PHPStan a second time against the lowest major; the `cgl` job analyses the locked (highest) one.
+The CGL workflow runs `analyze`, `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`, plus `lint:language` (and `lint:typoscript` with TypoScript) through `extra-lint-scripts`. With two supported majors, `sca-typo3-version` runs PHPStan a second time against the lowest major; the `cgl` job analyses the locked (highest) one. Code that uses APIs of the newer major behind a version check gets `Tests/CGL/phpstan.typo3-<major>.neon` with scoped ignores and its own script, passed as `sca-typo3-script` (see `AGENTS.md`).
 
 Every script listed in a group must be defined. `CONTRIBUTING.md` lists exactly the scripts that exist. A linter package is only required together with its script (`helmich/typo3-typoscript-lint` only with TypoScript).
 
