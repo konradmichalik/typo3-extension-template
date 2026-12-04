@@ -60,7 +60,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | typo3-login-warning | – | **Blocker:** TYPO3 12, stays outside. Move `Documentation/` to `docs/`, CGL on PHP 8.3, `block-insecure: false` |
 | typo3-mcp-server-content-planner | 343 → 259 | no `composer.lock`, PHPStan level 6 |
 | typo3-page-metrics | 454 → 323 | `coveralls: false`, no `AGENTS.md` |
-| typo3-pulse | 263 → 159 | RST docs, lock on PHP 8.4, `block-insecure: false`, no `AGENTS.md` |
 | typo3-toolbox | – | **Blocker:** no `ext_emconf.php` and no `authors`, so the answers cannot be derived. JavaScript tooling, lock and CGL on PHP 8.4, no pcov, Rector level 14, no `AGENTS.md` |
 | typo3-translation-validator | – | **Blocker:** category `cli` is not among the template's choices. RST docs, `coveralls: false`, `block-insecure: false`, no `AGENTS.md` |
 | xima-typo3-content-planner | 297 → 218 | RST docs, JavaScript tooling, PHPStan level not set |
@@ -98,7 +97,7 @@ The template targets `konradmichalik/typo3-*`. These extensions belong to other 
 |------------|-------|-------|------|
 | move-elevator/typo3-image-compression | `^12.4 \|\| ^13.4 \|\| ^14.3` | 8 | TYPO3 12 (outside the validator), triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, `FunctionalTests.xml`, `composer-require-checker.json`, providesPackages, baseline 67 |
 | move-elevator/typo3-login-warning | `^12.0 \|\| ^13.0 \|\| ^14.3` | 8 | TYPO3 12, triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, root dependency configs, providesPackages. Branch protection requires `cgl / cgl` on pull requests |
-| move-elevator/typo3-pulse | `^13.4 \|\| ^14.3` | 8 | Pins 0.0.1, triggers, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, no ttt, preset 0.3, CGL lock, providesPackages |
+| move-elevator/typo3-pulse | `^13.4 \|\| ^14.3` | 8 | Not adopted on purpose. Pins 0.0.1, triggers, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, no ttt, preset 0.3, CGL lock, providesPackages |
 | move-elevator/typo3-toolbox | `^14.3` | 8 | Own test workflow, pins 0.1.0, no `security.yml`, PHP `^8.4`, no `AGENTS.md`, no ttt, CGL lock, providesPackages |
 | xima-media/xima-typo3-content-planner | `^13.4 \|\| ^14.3` | ? | `tests.yml` pinned to an untagged `main` commit, PHPStan level not set in `phpstan.neon`, baseline 230, PHPUnit strictness, `composer-require-checker.json`, no ttt, providesPackages |
 | xima-media/xima-typo3-frontend-edit | `^13.4 \|\| ^14.0` | 8 | Pins, PHPUnit strictness, `composer-require-checker.json`, ttt 0.8 and rule, preset 0.6, providesPackages |
