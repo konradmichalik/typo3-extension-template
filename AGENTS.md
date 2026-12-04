@@ -57,6 +57,7 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 ## Afterwards
 
 * After `copier copy --overwrite`, delete the placeholders Copier created next to existing content: `.gitkeep` in `Classes/`, `Tests/Unit/`, `Tests/Functional/` and `docs/images/`, the example tests and `docs/configuration.md`. From template 0.1.3 on, `copier update` no longer creates them
+* Files in `Tests/Acceptance/Fixtures/` belong to the DDEV add-on. Template 0.1.4 exempts them from EditorConfig; restore any of them that `cgl fix:editorconfig` reformatted under 0.1.2 or 0.1.3 with `git checkout <ref> -- <file>`
 * Delete leftover root caches (`.php-cs-fixer.cache`, `.phpunit.result.cache`, `.phpunit.cache/`). The template writes them to `Tests/CGL/` and `.Build/` and no longer ignores them in the root
 * Raised constraints make the root `composer.lock` outdated. If the locked versions still satisfy them, `ddev composer update --lock` only refreshes the hash; an update with all dependencies would pull in unrelated majors (typo3-routing: guzzle 7 to 8). Otherwise update the changed packages with `ddev composer update --with-all-dependencies <packages>`. If Composer refuses locked TYPO3 versions because of security advisories, add `"typo3/*"` to the update instead of ignoring the advisories
 * Since template 0.1.2 the EditorConfig lint checks the whole repository instead of `Tests/CGL/`. `ddev composer cgl fix:editorconfig` fixes what it finds in existing files, review that diff like any other
