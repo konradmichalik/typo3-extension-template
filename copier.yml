@@ -1,7 +1,7 @@
 # Copier template for Konrad Michalik's TYPO3 extensions.
 # Usage: see README.md. Conventions: see CONVENTIONS.md.
 
-_min_copier_version: "9.4.0"
+_min_copier_version: "9.6.0"
 _subdirectory: template
 _templates_suffix: .jinja
 _answers_file: .copier-answers.yml
@@ -29,6 +29,17 @@ _skip_if_exists:
   - Tests/CGL/phpstan-baseline.neon
   - AGENTS.md
   - CLAUDE.md
+
+# Scaffolding for a new extension. Only `copier copy` creates it, so `copier update`
+# does not bring back placeholders a project has already replaced or deleted.
+_exclude:
+  - "[% if _copier_operation == 'update' %]Classes/.gitkeep[% endif %]"
+  - "[% if _copier_operation == 'update' %]Tests/Unit/.gitkeep[% endif %]"
+  - "[% if _copier_operation == 'update' %]Tests/Unit/ExtensionKeyTest.php[% endif %]"
+  - "[% if _copier_operation == 'update' %]Tests/Functional/.gitkeep[% endif %]"
+  - "[% if _copier_operation == 'update' %]Tests/Functional/ExtensionLoadsTest.php[% endif %]"
+  - "[% if _copier_operation == 'update' %]docs/configuration.md[% endif %]"
+  - "[% if _copier_operation == 'update' %]docs/images/.gitkeep[% endif %]"
 
 _message_after_copy: |
   Done. Next steps:

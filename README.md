@@ -16,7 +16,7 @@ Kept separately in each repository, the shared setup drifts: the audit in [`ROLL
 
 ### Requirements
 
-* Copier ≥ 9.4 (`pipx install copier` or `brew install copier`)
+* Copier ≥ 9.6 (`pipx install copier` or `brew install copier`)
 * Access to this private repository (SSH)
 
 ## 🚀 Quick start
