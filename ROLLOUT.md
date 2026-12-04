@@ -18,6 +18,9 @@ Gaps that affect almost every repository:
 | typo3-request-profiler | 0.1.4 | konradmichalik/typo3-request-profiler#94, update in #95. PHPStan level max, 49 findings in `Tests/Functional` in the baseline, scoped ignore for the `guzzlehttp/promises` 3 typing of `then()`, Rector skips constructor injection in tests |
 | typo3-pagetree-facets | 0.1.3 | konradmichalik/typo3-pagetree-facets#88. Lock and CGL on PHP 8.4 (no `config.platform`), PHP 8.6 excluded until version-bumper allows it, JavaScript job, `Documentation/` moved to `docs/`. The 0.1.4 EditorConfig section is already in place |
 | typo3-routing-mcp | 0.1.4 | konradmichalik/typo3-routing-mcp#67. Dead code detection and ttt rule added, scoped ignore for reflection-only fixtures, README-only documentation |
+| typo3-solr-dashboard-widgets | 0.2.0 | konradmichalik/typo3-solr-dashboard-widgets#46. TYPO3 floor raised to 13.4, which EXT:solr requires anyway. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. Unit tests only. Screenshots moved to `docs/images/`, `/docs` export-ignored. Fixed six missing German labels and the pcov package in `.ddev/config.yaml` |
+| typo3-outbound | 0.2.0 | konradmichalik/typo3-outbound#14. PHP up to 8.5, TYPO3 14.0 kept in the matrix, vendor bundling, `phpstan.typo3-13.neon` for the cache backend constructor. EditorConfig exempts `Resources/Private/Libs/` and recorded responses. ttt findings in tests are in the baseline as follow-up |
+| typo3-file-sync | 0.2.0 | konradmichalik/typo3-file-sync#110. Lock on TYPO3 13.4, extra SCA against 14.3 with `phpstan.typo3-14.neon` for two 14.3 deprecations kept for v13, CGL on PHP 8.4, PHPStan pinned to `~2.3.7` (Rector crash with 2.4.0, fixed in the template with 0.2.1), dead code test excluder enabled. pcov directory fixed in `.ddev/php/pcov.ini` |
 
 ## Inventory of 2026-12-04
 
@@ -39,6 +42,7 @@ Patterns across the repositories and what was decided:
 | TYPO3 12 | image-compression, login-warning | Out of scope |
 | `config.audit.block-insecure: false` | 7 | Removed on adoption, locked advisories are fixed by updating `typo3/*` |
 | `.test/` in `.gitignore` | 7 | Unverified leftover of an older DDEV add-on layout, check on adoption |
+| Generated or byte-exact files hit by the repository-wide EditorConfig lint (vendor bundles, mbox fixtures, recorded HTTP responses) | letterbox, outbound | Exempted per project in `.editorconfig`. Open: exempt `Resources/Private/Libs/` in the template together with a vendor bundling option |
 
 ## Adoption notes
 
@@ -51,15 +55,12 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | typo3-blueprints | 280 → 176 | CGL on PHP 8.2, `coveralls` only when public |
 | typo3-dump-server | – | **Blocker:** TYPO3 11 and 12. Move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false` |
 | typo3-environment-indicator | 417 → 251 | RST docs, vendor bundling, `block-insecure: false` |
-| typo3-file-sync | 224 → 149 | CGL on PHP 8.4 |
 | typo3-image-compression | – | **Blocker:** TYPO3 12, stays outside. `block-insecure: false` |
 | typo3-letter-avatar | 249 → 175 | move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false`, no pcov, Rector level 14 |
 | typo3-login-warning | – | **Blocker:** TYPO3 12, stays outside. Move `Documentation/` to `docs/`, CGL on PHP 8.3, `block-insecure: false` |
 | typo3-mcp-server-content-planner | 343 → 259 | no `composer.lock`, PHPStan level 6 |
-| typo3-outbound | 243 → 117 | vendor bundling, CGL on PHP 8.3 |
 | typo3-page-metrics | 454 → 323 | `coveralls: false`, no `AGENTS.md` |
 | typo3-pulse | 263 → 159 | RST docs, lock on PHP 8.4, `block-insecure: false`, no `AGENTS.md` |
-| typo3-solr-dashboard-widgets | 245 → 92 | move `Documentation/` to `docs/` |
 | typo3-toolbox | – | **Blocker:** no `ext_emconf.php` and no `authors`, so the answers cannot be derived. JavaScript tooling, lock and CGL on PHP 8.4, no pcov, Rector level 14, no `AGENTS.md` |
 | typo3-translation-validator | – | **Blocker:** category `cli` is not among the template's choices. RST docs, `coveralls: false`, `block-insecure: false`, no `AGENTS.md` |
 | xima-typo3-content-planner | 297 → 218 | RST docs, JavaScript tooling, PHPStan level not set |
@@ -72,15 +73,12 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | typo3-dump-server | `^11.5 \|\| … \|\| ^14.0` | max | security.yml trigger, pins, providesPackages. Supports TYPO3 11 and 12, which the template's `typo3_constraint` validator rejects: adopt by hand or keep outside Copier |
 | typo3-ai-mate | `^13.4 \|\| ^14.3` | max | pins, `ttt-phpstan` (archived, use the rule from ttt), baseline 22 |
 | typo3-environment-indicator | `^13.4.23 \|\| ^14.3` | 8 | security.yml trigger, pins, ttt rule, baseline 44. RST docs in `Documentation/` (keep) |
-| typo3-file-sync | `^13.4 \|\| ^14.0` | 8 | pins, `composer-require-checker.json`, dead code detection, ttt rule |
 
 ## Wave 2: tooling behind
 
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
 | typo3-letter-avatar | `^13.4 \|\| ^14.0` | 8 | Pins, PHP 8.6 in matrix, `failOnWarning`/`failOnRisky`, `composer-require-checker.json`, dead code, ttt rule, providesPackages, baseline 86 |
-| typo3-outbound | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins 0.2.0, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8 and rule, preset 0.6, functional tests not in `composer test` |
-| typo3-solr-dashboard-widgets | `^13.0 \|\| ^14.0` | 8 | Triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, dead code, ttt rule, providesPackages. Constraint floor `^13.0` is below 13.4 LTS. Per #3, its locked `typo3/class-alias-loader` < 1.2.2 hides vendor from the dead code detector: update before measuring |
 | typo3-backend-themes | `^14.3.12` | 8 | Triggers, no `security.yml`, pins, PHP 8.6 in matrix, PHPUnit strictness, `LICENSE` → `LICENSE.md`, dead code, ttt rule, CGL lock |
 | typo3-blueprints (private) | `^13.4 \|\| ^14.0` | 8 | Triggers, pins 0.1.0 to 1.1.0 mixed, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8, preset 0.5, functional tests not in `composer test` |
 | typo3-translation-validator (private) | `^13.4 \|\| ^14.3` | 8 | Triggers, no `security.yml`, pins, PHP 8.6, PHPUnit strictness, `composer-require-checker.json`, no `AGENTS.md`, dead code, no ttt, preset 0.4, CGL lock |
