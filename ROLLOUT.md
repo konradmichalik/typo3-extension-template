@@ -4,7 +4,7 @@ Audit of 2026-12-03: fresh clones of `main` of every maintained extension, compa
 
 Gaps that affect almost every repository:
 
-* No repository except typo3-letterbox and typo3-routing has a `.copier-answers.yml`, so `copier update` cannot reach them yet. Adopting means `copier copy --overwrite` once (see `AGENTS.md`)
+* Only the repositories under Done have a `.copier-answers.yml`, so `copier update` cannot reach them yet. Adopting means `copier copy --overwrite` once (see `AGENTS.md`)
 * reusable-github-actions pins are mixed: `pr-labels.yml` is on 1.1.0, the other workflows mostly on 1.0.0. The template pins 1.1.1 everywhere, and Renovate raises existing pins to it (typo3-routing got the update on 2026-12-04). `pr-labels.yml` has to trigger on `pull_request`, `pull_request_target` is blocked (reusable-github-actions#116)
 * `security.yml` still runs on `push: '**'` in most repositories, also where `cgl.yml` and `tests.yml` already follow the trigger convention
 * `extra.typo3/cms.version` and `providesPackages` are missing in 13 repositories, so their functional tests report the `ext_emconf.php` deprecation on TYPO3 14.3
@@ -13,17 +13,17 @@ Gaps that affect almost every repository:
 
 | Repository | Template | Notes |
 |------------|----------|-------|
-| typo3-letterbox | 0.1.1 | konradmichalik/typo3-letterbox#7, update in #9. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off. |
-| typo3-routing | 0.1.0 | konradmichalik/typo3-routing#243. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. 3 phpstan-phpunit findings in the baseline |
+| typo3-letterbox | 0.1.4 | konradmichalik/typo3-letterbox#7, updates in #9, #10, #11. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off, `*.mbox` fixtures exempt from EditorConfig |
+| typo3-routing | 0.1.4 | konradmichalik/typo3-routing#243, updates in #244, #245. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. 3 phpstan-phpunit findings in the baseline |
+| typo3-request-profiler | 0.1.4 | konradmichalik/typo3-request-profiler#94, update in #95. PHPStan level max, 49 findings in `Tests/Functional` in the baseline, scoped ignore for the `guzzlehttp/promises` 3 typing of `then()`, Rector skips constructor injection in tests |
+| typo3-pagetree-facets | 0.1.3 | konradmichalik/typo3-pagetree-facets#88. Lock and CGL on PHP 8.4 (no `config.platform`), PHP 8.6 excluded until version-bumper allows it, JavaScript job, `Documentation/` moved to `docs/`. The 0.1.4 EditorConfig section is already in place |
+| typo3-routing-mcp | 0.1.4 | konradmichalik/typo3-routing-mcp#67. Dead code detection and ttt rule added, scoped ignore for reflection-only fixtures, README-only documentation |
 
 ## Wave 1: close to the standard
 
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
-| typo3-request-profiler | `^13.4 \|\| ^14.0` | max | security.yml trigger, pins, providesPackages |
-| typo3-pagetree-facets | `^13.4.0 \|\| ^14.3.6` | 8 | security.yml trigger, pins. PHP 8.6 cells excluded in the matrix |
 | typo3-dump-server | `^11.5 \|\| … \|\| ^14.0` | max | security.yml trigger, pins, providesPackages. Supports TYPO3 11 and 12, which the template's `typo3_constraint` validator rejects: adopt by hand or keep outside Copier |
-| typo3-routing-mcp | `^13.4 \|\| ^14.0` | 8 | security.yml trigger, pins, dead code detection, ttt rule, providesPackages |
 | typo3-ai-mate | `^13.4 \|\| ^14.3` | max | pins, `ttt-phpstan` (archived, use the rule from ttt), baseline 22 |
 | typo3-environment-indicator | `^13.4.23 \|\| ^14.3` | 8 | security.yml trigger, pins, ttt rule, baseline 44. RST docs in `Documentation/` (keep) |
 | typo3-file-sync | `^13.4 \|\| ^14.0` | 8 | pins, `composer-require-checker.json`, dead code detection, ttt rule |
