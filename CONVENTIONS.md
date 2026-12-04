@@ -55,6 +55,8 @@ Every script listed in a group must be defined. `CONTRIBUTING.md` lists exactly 
 * Level 8 for every extension. `max` is allowed where an extension already reaches it; do not lower it
 * `phpstan.neon` includes the preset, `phpstan/phpstan-phpunit`, `shipmonk/dead-code-detector`, `konradmichalik/phpstan-typo3-dead-code` and the ttt extension from the root `vendor/` (ttt is a root dev dependency, so the CGL project does not need it and avoids its `typo3/cms-core` conflict)
 * `sca:php` passes `--autoload-file=../../vendor/autoload.php`, otherwise the dead code detector does not recognise overrides of project dependencies
+* The dead code detector's tests usage excluder is on (`devPaths: ../../Tests`): a member that only tests call counts as dead. ShipMonk ships it switched off
+* `phpstan/phpstan` is held at `~2.3.7`. With PHPStan 2.4.0, Rector 2.8 and 2.9 crash on classes that declare `@phpstan-type` aliases (`array_values()` on null in `PhpDocNodeResolver::resolveTypeAliasTags`). Lift the pin once a Rector release handles it
 * `../../Configuration` stays in `paths` (route targets, TCA callbacks, TypoScript `userFunc`). Add `../../ext_localconf.php` once the extension has one
 * Public API that nothing in the repository calls gets `@api`. `shipmonkDeadCode.detect.deadProperties.neverRead` stays on; value objects read by Fluid or serialisation get a scoped ignore
 * Exceptions go below the marked line in `phpstan.neon`, each scoped by identifier and path, each with a comment explaining why. This includes overriding a preset limit such as `cognitive_complexity`
