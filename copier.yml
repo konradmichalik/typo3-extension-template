@@ -18,7 +18,8 @@ _envops:
   keep_trailing_newline: true
 
 # Files that belong to the extension once created. Copier creates them on
-# the first run but never touches them again on `copier update`.
+# the first run but never touches them again on `copier update`. README and
+# CONTRIBUTING are project text, CONVENTIONS.md defines their structure.
 _skip_if_exists:
   - Classes/**
   - Configuration/**
@@ -29,6 +30,8 @@ _skip_if_exists:
   - Tests/CGL/phpstan-baseline.neon
   - AGENTS.md
   - CLAUDE.md
+  - README.md
+  - CONTRIBUTING.md
 
 # Scaffolding for a new extension. Only `copier copy` creates it, so `copier update`
 # does not bring back placeholders a project has already replaced or deleted.

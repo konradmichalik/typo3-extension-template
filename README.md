@@ -43,7 +43,7 @@ copier copy --overwrite git@github.com:konradmichalik/typo3-extension-template.g
 git diff
 ```
 
-Copier overwrites every template-managed file. Review the diff and restore project-specific content (extra `require` entries, PHPStan exceptions, additional README sections, benchmark docs in CONTRIBUTING). Files under `Classes/`, `Configuration/`, `Resources/`, `docs/` and `Tests/{Unit,Functional}`, the PHPStan baseline, `AGENTS.md` and `CLAUDE.md` are only created if missing.
+Copier overwrites every template-managed file. Review the diff and restore project-specific content (extra `require` entries, PHPStan exceptions) and align README and CONTRIBUTING with the rendered template by hand. Files under `Classes/`, `Configuration/`, `Resources/`, `docs/` and `Tests/{Unit,Functional}`, the PHPStan baseline, `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` are only created if missing, so their content stays the project's.
 
 For AI agents doing this: see [`AGENTS.md`](AGENTS.md).
 
