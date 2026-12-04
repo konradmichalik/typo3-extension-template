@@ -21,11 +21,11 @@ parameters:
 		- ../../Tests/Unit
 [% if functional_tests %]		- ../../Tests/Functional
 [% endif %]
-	excludePaths:
+[% if functional_tests %]	excludePaths:
 		- ../../Tests/Functional/Fixtures/Extensions/*/vendor (?)
 		- ../../Tests/Functional/Fixtures/Extensions/*/ext_emconf.php
 
-	# Members used only by tests count as dead code.
+[% endif %]	# Members used only by tests count as dead code.
 	shipmonkDeadCode:
 		usageExcluders:
 			tests:
