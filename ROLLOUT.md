@@ -1,6 +1,6 @@
 # Rollout status
 
-Audit of 2026-12-03: fresh clones of `main` of every maintained extension, compared against this template (forks and archived repositories excluded). A dash means no gap was found by the automated check; a manual review can still find more.
+Audit of 2026-12-03, inventory of 2026-12-04 below: fresh clones of `main` of every maintained extension, compared against this template (forks and archived repositories excluded). A dash means no gap was found by the automated check; a manual review can still find more.
 
 Gaps that affect almost every repository:
 
@@ -18,6 +18,52 @@ Gaps that affect almost every repository:
 | typo3-request-profiler | 0.1.4 | konradmichalik/typo3-request-profiler#94, update in #95. PHPStan level max, 49 findings in `Tests/Functional` in the baseline, scoped ignore for the `guzzlehttp/promises` 3 typing of `then()`, Rector skips constructor injection in tests |
 | typo3-pagetree-facets | 0.1.3 | konradmichalik/typo3-pagetree-facets#88. Lock and CGL on PHP 8.4 (no `config.platform`), PHP 8.6 excluded until version-bumper allows it, JavaScript job, `Documentation/` moved to `docs/`. The 0.1.4 EditorConfig section is already in place |
 | typo3-routing-mcp | 0.1.4 | konradmichalik/typo3-routing-mcp#67. Dead code detection and ttt rule added, scoped ignore for reflection-only fixtures, README-only documentation |
+
+## Inventory of 2026-12-04
+
+Facts collected from fresh clones of all 23 repositories, plus a dry-run adoption: `copier copy --overwrite` with answers derived from `composer.json` and `ext_emconf.php` into a scratch copy of every repository not adopted yet, counting the project lines the template replaces.
+
+Patterns across the repositories and what was decided:
+
+| Pattern | Repositories | Decision |
+|---------|--------------|----------|
+| README and CONTRIBUTING overwritten on adoption | all | Template 0.2.0: created once, then project text |
+| pcov as coverage driver | 20 of 23 | Template 0.2.0: default for new extensions, Xdebug documented as fallback |
+| `GeneralUtilityMakeInstanceToConstructorPropertyRector` skipped for tests | 6, plus request-profiler during adoption | Template 0.2.0 |
+| `Documentation-GENERATED-temp/`, `tailor-version-artefact/` ignored | 14 and 7 | Template 0.2.0 |
+| Workflow inputs (`php-version`, `coveralls`, `exclude`, `databases`, `vendor-bundling`) | 2 to 6 each | Kept per project, listed in `AGENTS.md` |
+| Lock resolved for PHP 8.4 | pagetree-facets, pulse, toolbox | Kept per project, see `AGENTS.md` |
+| `NullToStrictStringFuncCallArgRector` skipped | 9 | Open |
+| RST docs in `Documentation/` with `docs` scripts | 6 and 7 | Open: template option once one of them is adopted |
+| `eliashaeussler/typo3-vendor-bundler` | 6 | Open: template option once one of them is adopted |
+| TYPO3 12 | image-compression, login-warning | Out of scope |
+| `config.audit.block-insecure: false` | 7 | Removed on adoption, locked advisories are fixed by updating `typo3/*` |
+| `.test/` in `.gitignore` | 7 | Unverified leftover of an older DDEV add-on layout, check on adoption |
+
+## Adoption notes
+
+Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an adoption has to keep or decide. A dash in the first column means Copier refused the answers.
+
+| Repository | Lines replaced | Blockers and deviations |
+|------------|----------------|-------------------------|
+| typo3-ai-mate | 361 → 208 | – |
+| typo3-backend-themes | 234 → 154 | move `Documentation/` to `docs/`, vendor bundling |
+| typo3-blueprints | 280 → 176 | CGL on PHP 8.2, `coveralls` only when public |
+| typo3-dump-server | – | **Blocker:** TYPO3 11 and 12. Move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false` |
+| typo3-environment-indicator | 417 → 251 | RST docs, vendor bundling, `block-insecure: false` |
+| typo3-file-sync | 224 → 149 | CGL on PHP 8.4 |
+| typo3-image-compression | – | **Blocker:** TYPO3 12, stays outside. `block-insecure: false` |
+| typo3-letter-avatar | 249 → 175 | move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false`, no pcov, Rector level 14 |
+| typo3-login-warning | – | **Blocker:** TYPO3 12, stays outside. Move `Documentation/` to `docs/`, CGL on PHP 8.3, `block-insecure: false` |
+| typo3-mcp-server-content-planner | 343 → 259 | no `composer.lock`, PHPStan level 6 |
+| typo3-outbound | 243 → 117 | vendor bundling, CGL on PHP 8.3 |
+| typo3-page-metrics | 454 → 323 | `coveralls: false`, no `AGENTS.md` |
+| typo3-pulse | 263 → 159 | RST docs, lock on PHP 8.4, `block-insecure: false`, no `AGENTS.md` |
+| typo3-solr-dashboard-widgets | 245 → 92 | move `Documentation/` to `docs/` |
+| typo3-toolbox | – | **Blocker:** no `ext_emconf.php` and no `authors`, so the answers cannot be derived. JavaScript tooling, lock and CGL on PHP 8.4, no pcov, Rector level 14, no `AGENTS.md` |
+| typo3-translation-validator | – | **Blocker:** category `cli` is not among the template's choices. RST docs, `coveralls: false`, `block-insecure: false`, no `AGENTS.md` |
+| xima-typo3-content-planner | 297 → 218 | RST docs, JavaScript tooling, PHPStan level not set |
+| xima-typo3-frontend-edit | 270 → 180 | RST docs |
 
 ## Wave 1: close to the standard
 
