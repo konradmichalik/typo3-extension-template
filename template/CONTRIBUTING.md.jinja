@@ -72,11 +72,11 @@ ddev composer test:unit
 # Functional tests
 ddev composer test:functional
 [% endif %]
-# Full suite with code coverage
-ddev exec "XDEBUG_MODE=coverage composer test:coverage"
+# Full suite with code coverage (pcov)
+ddev composer test:coverage
 ```
 
-`ddev composer` always runs with `XDEBUG_MODE=off` to keep dependency resolution fast, which also disables Xdebug coverage for anything it calls internally, hence `ddev exec`. With pcov installed (`php<version>-pcov` in `webimage_extra_packages` of `.ddev/config.yaml`, matching its `php_version`), `ddev composer test:coverage` works directly.
+Coverage uses pcov, which `.ddev/config.yaml` installs through `webimage_extra_packages` (`php<version>-pcov`, matching `php_version`). Without pcov, enable Xdebug and run `ddev exec "XDEBUG_MODE=coverage composer test:coverage"`, because `ddev composer` always runs with `XDEBUG_MODE=off`.
 
 Coverage is measured on `Classes/` only. On a freshly scaffolded extension `Classes/` is still empty, so `test:coverage` fails until the first real class exists.
 

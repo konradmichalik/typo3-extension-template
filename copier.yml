@@ -48,7 +48,7 @@ _message_after_copy: |
   Done. Next steps:
 
     1. git init -b main (EditorConfig lint only checks files known to git)
-    2. ddev config --auto
+    2. ddev config --auto --php-version=[[ php_min ]] --webimage-extra-packages=php[[ php_min ]]-pcov
     3. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
     4. ddev start && ddev composer install
     5. ddev composer cgl fix && ddev composer cgl lint && ddev composer cgl sca && ddev composer test

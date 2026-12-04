@@ -25,7 +25,7 @@ Kept separately in each repository, the shared setup drifts: the audit in [`ROLL
 copier copy git@github.com:konradmichalik/typo3-extension-template.git typo3-my-extension
 cd typo3-my-extension
 git init -b main
-ddev config --auto
+ddev config --auto --php-version=8.2 --webimage-extra-packages=php8.2-pcov
 ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
 ddev start && ddev composer install
 ```
