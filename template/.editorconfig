@@ -63,7 +63,7 @@ trim_trailing_whitespace = unset
 indent_style = unset
 indent_size = unset
 
-# Managed by the DDEV add-on as well
+# Seeded by the DDEV add-on, kept comparable with its version
 [/Tests/Acceptance/Fixtures/**]
 charset = unset
 end_of_line = unset
