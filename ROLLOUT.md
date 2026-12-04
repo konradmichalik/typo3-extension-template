@@ -13,14 +13,15 @@ Gaps that affect almost every repository:
 
 | Repository | Template | Notes |
 |------------|----------|-------|
-| typo3-letterbox | 0.1.4 | konradmichalik/typo3-letterbox#7, updates in #9, #10, #11. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off, `*.mbox` fixtures exempt from EditorConfig |
-| typo3-routing | 0.1.4 | konradmichalik/typo3-routing#243, updates in #244, #245. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. 3 phpstan-phpunit findings in the baseline |
-| typo3-request-profiler | 0.1.4 | konradmichalik/typo3-request-profiler#94, update in #95. PHPStan level max, 49 findings in `Tests/Functional` in the baseline, scoped ignore for the `guzzlehttp/promises` 3 typing of `then()`, Rector skips constructor injection in tests |
-| typo3-pagetree-facets | 0.1.3 | konradmichalik/typo3-pagetree-facets#88. Lock and CGL on PHP 8.4 (no `config.platform`), PHP 8.6 excluded until version-bumper allows it, JavaScript job, `Documentation/` moved to `docs/`. The 0.1.4 EditorConfig section is already in place |
-| typo3-routing-mcp | 0.1.4 | konradmichalik/typo3-routing-mcp#67. Dead code detection and ttt rule added, scoped ignore for reflection-only fixtures, README-only documentation |
-| typo3-solr-dashboard-widgets | 0.2.0 | konradmichalik/typo3-solr-dashboard-widgets#46. TYPO3 floor raised to 13.4, which EXT:solr requires anyway. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. Unit tests only. Screenshots moved to `docs/images/`, `/docs` export-ignored. Fixed six missing German labels and the pcov package in `.ddev/config.yaml` |
-| typo3-outbound | 0.2.0 | konradmichalik/typo3-outbound#14. PHP up to 8.5, TYPO3 14.0 kept in the matrix, vendor bundling, `phpstan.typo3-13.neon` for the cache backend constructor. EditorConfig exempts `Resources/Private/Libs/` and recorded responses. ttt findings in tests are in the baseline as follow-up |
-| typo3-file-sync | 0.2.0 | konradmichalik/typo3-file-sync#110. Lock on TYPO3 13.4, extra SCA against 14.3 with `phpstan.typo3-14.neon` for two 14.3 deprecations kept for v13, CGL on PHP 8.4, PHPStan pinned to `~2.3.7` (Rector crash with 2.4.0, fixed in the template with 0.2.1), dead code test excluder enabled. pcov directory fixed in `.ddev/php/pcov.ini` |
+| typo3-letterbox | 0.2.1 | konradmichalik/typo3-letterbox#7, updates in #9, #10, #11. 60 findings of preset 0.7 and the ttt rule in the baseline (15 exception codes out of range, 2 duplicates, 6 direct time calls, complexity), `phpstan.typo3-13.neon` for the v14-only code paths, `php_unit_strict` off, `*.mbox` fixtures exempt from EditorConfig |
+| typo3-routing | 0.2.1 | konradmichalik/typo3-routing#243, updates in #244, #245. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. 3 phpstan-phpunit findings in the baseline |
+| typo3-request-profiler | 0.2.1 | konradmichalik/typo3-request-profiler#94, update in #95. PHPStan level max, 49 findings in `Tests/Functional` in the baseline, scoped ignore for the `guzzlehttp/promises` 3 typing of `then()`, Rector skips constructor injection in tests |
+| typo3-pagetree-facets | 0.2.1 | konradmichalik/typo3-pagetree-facets#88. Lock and CGL on PHP 8.4 (no `config.platform`), PHP 8.6 excluded until version-bumper allows it, JavaScript job, `Documentation/` moved to `docs/`. The 0.1.4 EditorConfig section is already in place |
+| typo3-routing-mcp | 0.2.1 | konradmichalik/typo3-routing-mcp#67. Dead code detection and ttt rule added, scoped ignore for reflection-only fixtures, README-only documentation |
+| typo3-solr-dashboard-widgets | 0.2.1 | konradmichalik/typo3-solr-dashboard-widgets#46. TYPO3 floor raised to 13.4, which EXT:solr requires anyway. Lock on TYPO3 13.4, so the extra SCA runs against 14.3. Unit tests only. Screenshots moved to `docs/images/`, `/docs` export-ignored. Fixed six missing German labels and the pcov package in `.ddev/config.yaml` |
+| typo3-outbound | 0.2.1 | konradmichalik/typo3-outbound#14. PHP up to 8.5, TYPO3 14.0 kept in the matrix, vendor bundling, `phpstan.typo3-13.neon` for the cache backend constructor. EditorConfig exempts `Resources/Private/Libs/` and recorded responses. ttt findings in tests are in the baseline as follow-up |
+| typo3-file-sync | 0.2.1 | konradmichalik/typo3-file-sync#110. Lock on TYPO3 13.4, extra SCA against 14.3 with `phpstan.typo3-14.neon` for two 14.3 deprecations kept for v13, CGL on PHP 8.4, PHPStan pinned to `~2.3.7` (Rector crash with 2.4.0, fixed in the template with 0.2.1), dead code test excluder enabled. pcov directory fixed in `.ddev/php/pcov.ini` |
+| typo3-backend-themes | 0.2.1 | konradmichalik/typo3-backend-themes#41. TYPO3 14 only, Rector level 14 migrated two TCA tab labels. PHP stays at 8.5 in `ext_emconf.php`, README and CI because `konradmichalik/php-color` does not support 8.6. Vendor bundle `Resources/Private/Libs` stays git-ignored, screenshots in `docs/images/` are export-ignored. Docs scripts removed (no `docker-compose.yml`) |
 
 ## Inventory of 2026-12-04
 
@@ -51,7 +52,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | Repository | Lines replaced | Blockers and deviations |
 |------------|----------------|-------------------------|
 | typo3-ai-mate | 361 → 208 | – |
-| typo3-backend-themes | 234 → 154 | move `Documentation/` to `docs/`, vendor bundling |
 | typo3-blueprints | 280 → 176 | CGL on PHP 8.2, `coveralls` only when public |
 | typo3-dump-server | – | **Blocker:** TYPO3 11 and 12. Move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false` |
 | typo3-environment-indicator | 417 → 251 | RST docs, vendor bundling, `block-insecure: false` |
@@ -60,7 +60,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | typo3-login-warning | – | **Blocker:** TYPO3 12, stays outside. Move `Documentation/` to `docs/`, CGL on PHP 8.3, `block-insecure: false` |
 | typo3-mcp-server-content-planner | 343 → 259 | no `composer.lock`, PHPStan level 6 |
 | typo3-page-metrics | 454 → 323 | `coveralls: false`, no `AGENTS.md` |
-| typo3-pulse | 263 → 159 | RST docs, lock on PHP 8.4, `block-insecure: false`, no `AGENTS.md` |
 | typo3-toolbox | – | **Blocker:** no `ext_emconf.php` and no `authors`, so the answers cannot be derived. JavaScript tooling, lock and CGL on PHP 8.4, no pcov, Rector level 14, no `AGENTS.md` |
 | typo3-translation-validator | – | **Blocker:** category `cli` is not among the template's choices. RST docs, `coveralls: false`, `block-insecure: false`, no `AGENTS.md` |
 | xima-typo3-content-planner | 297 → 218 | RST docs, JavaScript tooling, PHPStan level not set |
@@ -79,7 +78,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
 | typo3-letter-avatar | `^13.4 \|\| ^14.0` | 8 | Pins, PHP 8.6 in matrix, `failOnWarning`/`failOnRisky`, `composer-require-checker.json`, dead code, ttt rule, providesPackages, baseline 86 |
-| typo3-backend-themes | `^14.3.12` | 8 | Triggers, no `security.yml`, pins, PHP 8.6 in matrix, PHPUnit strictness, `LICENSE` → `LICENSE.md`, dead code, ttt rule, CGL lock |
 | typo3-blueprints (private) | `^13.4 \|\| ^14.0` | 8 | Triggers, pins 0.1.0 to 1.1.0 mixed, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8, preset 0.5, functional tests not in `composer test` |
 | typo3-translation-validator (private) | `^13.4 \|\| ^14.3` | 8 | Triggers, no `security.yml`, pins, PHP 8.6, PHPUnit strictness, `composer-require-checker.json`, no `AGENTS.md`, dead code, no ttt, preset 0.4, CGL lock |
 
@@ -98,7 +96,7 @@ The template targets `konradmichalik/typo3-*`. These extensions belong to other 
 |------------|-------|-------|------|
 | move-elevator/typo3-image-compression | `^12.4 \|\| ^13.4 \|\| ^14.3` | 8 | TYPO3 12 (outside the validator), triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, `FunctionalTests.xml`, `composer-require-checker.json`, providesPackages, baseline 67 |
 | move-elevator/typo3-login-warning | `^12.0 \|\| ^13.0 \|\| ^14.3` | 8 | TYPO3 12, triggers, pins, PHP 8.6 in matrix, PHPUnit strictness, root dependency configs, providesPackages. Branch protection requires `cgl / cgl` on pull requests |
-| move-elevator/typo3-pulse | `^13.4 \|\| ^14.3` | 8 | Pins 0.0.1, triggers, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, no ttt, preset 0.3, CGL lock, providesPackages |
+| move-elevator/typo3-pulse | `^13.4 \|\| ^14.3` | 8 | Not adopted on purpose. Pins 0.0.1, triggers, PHP 8.6, PHPUnit strictness, no `AGENTS.md`, dead code, no ttt, preset 0.3, CGL lock, providesPackages |
 | move-elevator/typo3-toolbox | `^14.3` | 8 | Own test workflow, pins 0.1.0, no `security.yml`, PHP `^8.4`, no `AGENTS.md`, no ttt, CGL lock, providesPackages |
 | xima-media/xima-typo3-content-planner | `^13.4 \|\| ^14.3` | ? | `tests.yml` pinned to an untagged `main` commit, PHPStan level not set in `phpstan.neon`, baseline 230, PHPUnit strictness, `composer-require-checker.json`, no ttt, providesPackages |
 | xima-media/xima-typo3-frontend-edit | `^13.4 \|\| ^14.0` | 8 | Pins, PHPUnit strictness, `composer-require-checker.json`, ttt 0.8 and rule, preset 0.6, providesPackages |

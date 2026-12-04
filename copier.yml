@@ -41,6 +41,7 @@ _exclude:
   - "[% if _copier_operation == 'update' %]Tests/Unit/ExtensionKeyTest.php[% endif %]"
   - "[% if _copier_operation == 'update' %]Tests/Functional/.gitkeep[% endif %]"
   - "[% if _copier_operation == 'update' %]Tests/Functional/ExtensionLoadsTest.php[% endif %]"
+  - "[% if _copier_operation == 'update' %]docs/README.md[% endif %]"
   - "[% if _copier_operation == 'update' %]docs/configuration.md[% endif %]"
   - "[% if _copier_operation == 'update' %]docs/images/.gitkeep[% endif %]"
 

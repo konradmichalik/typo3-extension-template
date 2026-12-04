@@ -44,7 +44,7 @@ All tools live in `Tests/CGL/composer.json` and are called through `composer cgl
 
 `Tests/CGL/composer-dependency-analyser.php` is the only dependency check (`shipmonk/composer-dependency-analyser`, called through `composer cgl analyze`). Exceptions there get a comment. While `Classes/` holds no PHP file yet, the config ignores the unused `typo3/cms-core`; the analyser fails on ignores that never match, so the exception switches itself off with the first class.
 
-`Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` is capped at `~2.8.5` until `ssch/typo3-rector` supports 2.9; drop the cap then.
+`Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` 2.9 needs `ssch/typo3-rector` 3.18 or newer, which ships its own copy of `MethodCallToStaticCall` (removed in Rector 2.9).
 
 The CGL workflow runs `analyze`, `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`, plus `lint:language` (and `lint:typoscript` with TypoScript) through `extra-lint-scripts`. With two supported majors, `sca-typo3-version` runs PHPStan a second time against the lowest major; the `cgl` job analyses the locked (highest) one. Code that uses APIs of the newer major behind a version check gets `Tests/CGL/phpstan.typo3-<major>.neon` with scoped ignores and its own script, passed as `sca-typo3-script` (see `AGENTS.md`).
 
