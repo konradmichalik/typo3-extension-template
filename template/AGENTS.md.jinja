@@ -40,7 +40,7 @@ ddev composer cgl analyze             # missing and unused Composer dependencies
 ddev composer test                    # [% if functional_tests %]unit and functional tests[% else %]unit tests[% endif %], no coverage
 ddev composer test:unit
 [% if functional_tests %]ddev composer test:functional
-[% endif %]ddev exec "XDEBUG_MODE=coverage composer test:coverage"
+[% endif %]ddev composer test:coverage           # pcov
 ```
 
 Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml`. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand. [% if functional_tests %]Both PHPUnit configs fail[% else %]`phpunit.xml` fails[% endif %] on warnings and risky tests.[% if functional_tests %] Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment.[% endif %]

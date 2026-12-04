@@ -18,7 +18,8 @@ _envops:
   keep_trailing_newline: true
 
 # Files that belong to the extension once created. Copier creates them on
-# the first run but never touches them again on `copier update`.
+# the first run but never touches them again on `copier update`. README and
+# CONTRIBUTING are project text, CONVENTIONS.md defines their structure.
 _skip_if_exists:
   - Classes/**
   - Configuration/**
@@ -29,6 +30,8 @@ _skip_if_exists:
   - Tests/CGL/phpstan-baseline.neon
   - AGENTS.md
   - CLAUDE.md
+  - README.md
+  - CONTRIBUTING.md
 
 # Scaffolding for a new extension. Only `copier copy` creates it, so `copier update`
 # does not bring back placeholders a project has already replaced or deleted.
@@ -45,7 +48,7 @@ _message_after_copy: |
   Done. Next steps:
 
     1. git init -b main (EditorConfig lint only checks files known to git)
-    2. ddev config --auto
+    2. ddev config --auto --php-version=[[ php_min ]] --webimage-extra-packages=php[[ php_min ]]-pcov
     3. ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
     4. ddev start && ddev composer install
     5. ddev composer cgl fix && ddev composer cgl lint && ddev composer cgl sca && ddev composer test

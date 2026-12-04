@@ -35,13 +35,13 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 * `AGENTS.md` and `CLAUDE.md` (Copier keeps existing ones). Add the shared sections of `template/AGENTS.md.jinja` that are missing. If the instructions live in `CLAUDE.md`, move them into `AGENTS.md` and reduce `CLAUDE.md` to `@AGENTS.md`
 * `extra.typo3/cms.version` in `composer.json`: set it to the current release, not `0.1.0`
 * A higher PHPStan level (`max`)
-* README content inside the fixed section order: description, screenshot, motivation, features, quick start, optional topic sections, credits. A `> [!NOTE]` with the motivation becomes plain prose (see CONVENTIONS.md)
-* Extra CONTRIBUTING sections that document real project workflows (e.g. benchmarks)
+* `README.md` and `CONTRIBUTING.md`: Copier keeps existing ones. Align them by hand with the rendered template (render it into a scratch directory with the same answers): README header and badge row, requirements, motivation as plain prose instead of a `> [!NOTE]`, the fixed section order from CONVENTIONS.md; the shared CONTRIBUTING sections and commands. Keep extra sections that document real project workflows (e.g. benchmarks)
 * Extra DDEV services (`.ddev/docker-compose.<name>.yaml`)
 * The existing extension icon (set `icon_file` accordingly)
 * `Classes/Compatibility/` and its version checks (see CONVENTIONS.md)
 * Custom test bootstraps referenced from `phpunit.xml`
-* Extra jobs in workflow files (e.g. a JavaScript job next to the reusable test workflow)
+* Extra jobs in workflow files (e.g. a JavaScript job next to the reusable test workflow) and project inputs of the reusable workflows: `php-version` in `cgl.yml`, `coveralls`, `exclude` and `databases` in `tests.yml`, `vendor-bundling` in `release.yml`
+* A lock resolved for a higher PHP version than the lowest supported one (e.g. PHP 8.4 because DDEV runs 8.4): drop `config.platform.php` in `composer.json` instead of re-resolving the whole lock, and keep the matching `php-version` in `cgl.yml` (see typo3-pagetree-facets)
 * `keywords` and other extra metadata in `composer.json`
 
 ## What to remove

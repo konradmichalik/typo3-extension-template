@@ -106,6 +106,8 @@ Rules:
 
 ## README
 
+The template creates `README.md` and `CONTRIBUTING.md` once; afterwards they are project text and `copier update` leaves them alone. This section is the standard they are kept to.
+
 Fixed section order. Optional sections are marked; no other H2 sections before *Documentation*. Emoji only on H2.
 
 1. Centered header: icon, `# TYPO3 extension \`key\``, badge row

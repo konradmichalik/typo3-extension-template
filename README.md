@@ -25,7 +25,7 @@ Kept separately in each repository, the shared setup drifts: the audit in [`ROLL
 copier copy git@github.com:konradmichalik/typo3-extension-template.git typo3-my-extension
 cd typo3-my-extension
 git init -b main
-ddev config --auto
+ddev config --auto --php-version=8.2 --webimage-extra-packages=php8.2-pcov
 ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
 ddev start && ddev composer install
 ```
@@ -43,7 +43,7 @@ copier copy --overwrite git@github.com:konradmichalik/typo3-extension-template.g
 git diff
 ```
 
-Copier overwrites every template-managed file. Review the diff and restore project-specific content (extra `require` entries, PHPStan exceptions, additional README sections, benchmark docs in CONTRIBUTING). Files under `Classes/`, `Configuration/`, `Resources/`, `docs/` and `Tests/{Unit,Functional}`, the PHPStan baseline, `AGENTS.md` and `CLAUDE.md` are only created if missing.
+Copier overwrites every template-managed file. Review the diff and restore project-specific content (extra `require` entries, PHPStan exceptions) and align README and CONTRIBUTING with the rendered template by hand. Files under `Classes/`, `Configuration/`, `Resources/`, `docs/` and `Tests/{Unit,Functional}`, the PHPStan baseline, `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and `CLAUDE.md` are only created if missing, so their content stays the project's.
 
 For AI agents doing this: see [`AGENTS.md`](AGENTS.md).
 
