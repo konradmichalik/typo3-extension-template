@@ -44,7 +44,7 @@ All tools live in `Tests/CGL/composer.json` and are called through `composer cgl
 
 `Tests/CGL/composer-dependency-analyser.php` is the only dependency check (`shipmonk/composer-dependency-analyser`, called through `composer cgl analyze`). Exceptions there get a comment. While `Classes/` holds no PHP file yet, the config ignores the unused `typo3/cms-core`; the analyser fails on ignores that never match, so the exception switches itself off with the first class.
 
-`Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` 2.9 needs `ssch/typo3-rector` 3.18 or newer, which ships its own copy of `MethodCallToStaticCall` (removed in Rector 2.9).
+`Tests/CGL/composer.lock` is committed, with `config.platform.php` set to the lowest supported PHP version. Tool releases reach CI only through a Renovate PR, not through a fresh resolve on the next run. `rector/rector` 2.9 needs `ssch/typo3-rector` 3.18 or newer, which ships its own copy of `MethodCallToStaticCall` (removed in Rector 2.9). `rector/rector` and `phpstan/phpstan` move together, since Rector releases require a matching PHPStan version; Renovate updates them in one group.
 
 The CGL workflow runs `analyze`, `lint:composer`, `lint:editorconfig`, `lint:php`, `sca:php` and `migration:rector --dry-run`, plus `lint:language` (and `lint:typoscript` with TypoScript) through `extra-lint-scripts`. With two supported majors, `sca-typo3-version` runs PHPStan a second time against the lowest major; the `cgl` job analyses the locked (highest) one. Code that uses APIs of the newer major behind a version check gets `Tests/CGL/phpstan.typo3-<major>.neon` with scoped ignores and its own script, passed as `sca-typo3-script` (see `AGENTS.md`).
 
@@ -56,7 +56,6 @@ Every script listed in a group must be defined. `CONTRIBUTING.md` lists exactly 
 * `phpstan.neon` includes the preset, `phpstan/phpstan-phpunit`, `shipmonk/dead-code-detector`, `konradmichalik/phpstan-typo3-dead-code` and the ttt extension from the root `vendor/` (ttt is a root dev dependency, so the CGL project does not need it and avoids its `typo3/cms-core` conflict)
 * `sca:php` passes `--autoload-file=../../vendor/autoload.php`, otherwise the dead code detector does not recognise overrides of project dependencies
 * The dead code detector's tests usage excluder is on (`devPaths: ../../Tests`): a member that only tests call counts as dead. ShipMonk ships it switched off
-* `phpstan/phpstan` is held at `~2.3.7`. With PHPStan 2.4.0, Rector 2.8 and 2.9 crash on classes that declare `@phpstan-type` aliases (`array_values()` on null in `PhpDocNodeResolver::resolveTypeAliasTags`). Lift the pin once a Rector release handles it
 * `../../Configuration` stays in `paths` (route targets, TCA callbacks, TypoScript `userFunc`). Add `../../ext_localconf.php` once the extension has one
 * Public API that nothing in the repository calls gets `@api`. `shipmonkDeadCode.detect.deadProperties.neverRead` stays on; value objects read by Fluid or serialisation get a scoped ignore
 * Exceptions go below the marked line in `phpstan.neon`, each scoped by identifier and path, each with a comment explaining why. This includes overriding a preset limit such as `cognitive_complexity`
