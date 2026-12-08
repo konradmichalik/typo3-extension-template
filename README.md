@@ -1,8 +1,17 @@
-# typo3-extension-template
+<div align="center">
+
+![icon](icon.png)
+
+# `typo3-extension-template`
+
+</div>
 
 Private [Copier](https://copier.readthedocs.io/) template that defines the shared setup, tooling and documentation layout of all `konradmichalik/typo3-*` extensions.
 
-Kept separately in each repository, the shared setup drifts: the audit in [`ROLLOUT.md`](ROLLOUT.md) found tool versions, workflow pins and test setup diverging across 23 extensions. The template is the single source of truth: [`CONVENTIONS.md`](CONVENTIONS.md) explains *what* the standard is and *why*, the files in [`template/`](template/) are the standard, and `copier update` carries every change into each extension.
+Kept separately in each repository, the shared setup drifts. The template is the single source of truth: the files in [`template/`](template/) are the standard, rendered from a handful of answers per extension, and [`CONVENTIONS.md`](CONVENTIONS.md) explains *what* the standard is and *why*. The answers live in `.copier-answers.yml` of each extension, so `copier update` carries every template change into it as a reviewable diff.
+
+> [!IMPORTANT]
+> Personal development template, built for my own extensions and not meant for general use. Expect breaking changes without notice.
 
 ## ✨ Features
 
