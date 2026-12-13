@@ -1,7 +1,15 @@
 # Configuration
 
-Back to [documentation overview](README.md).
+Settings live in *Admin Tools > Settings > Extension Configuration > [[ extension_key ]]*.
 
-## Extension settings
+| Setting | Type | Default | Effect |
+| --- | --- | --- | --- |
+| `settingName` | string | empty | What changes when it is set |
 
-Describe each setting from `ext_conf_template.txt` here: name, type, default, effect.
+## `settingName`
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['[[ extension_key ]]']['settingName'] = 'value';
+```
+
+One sentence naming the observable effect.
