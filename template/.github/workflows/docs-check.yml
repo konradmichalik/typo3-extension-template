@@ -1,0 +1,18 @@
+name: Documentation
+
+on:
+  push:
+    branches: [main, 'renovate/**']
+  pull_request: ~
+
+permissions: {}
+
+jobs:
+  docs:
+    uses: konradmichalik/reusable-github-actions/.github/workflows/docs.yml@edcd4869a1e0a6656f491eb322f36a6fddddb61a # 1.2.0
+    permissions:
+      contents: read
+    # Reports findings as warnings until this repository follows the repo-docs
+    # standard. Once scripts/check-docs reports no errors, add:
+    # with:
+    #   warn-only: false
