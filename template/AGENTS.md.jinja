@@ -16,7 +16,7 @@ TYPO3 extension `[[ extension_key ]]` (`[[ composer_name ]]`). [[ description ]]
 - `Resources/`: templates, language files and public assets
 - `Tests/Unit/`[% if functional_tests %] and `Tests/Functional/`[% endif %]: PHPUnit tests, mirror `Classes/`
 - `Tests/CGL/`: isolated Composer project with the code style, static analysis and migration tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
-- `docs/`: user documentation
+- `docs/`: user documentation by chapter, `docs/.concepts/` maintainer notes (never linked)
 - `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand
 
 ## Development commands
@@ -57,6 +57,11 @@ CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.g
 - Read the current time from the injected `Context` (`$this->context->getAspect('date')`). `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/`. Tests that reach such code need `#[FreezeTime]` from ttt
 - Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 - Rector migrates to the lowest supported PHP and TYPO3 versions (`Tests/CGL/rector.php`)
+
+## Documentation
+
+- Follows the repo-docs standard: README for users, `docs/` chapters (`usage`, `configuration`, `reference`, `extending`, `migration`, `background`), `CONTRIBUTING.md` for contributors, maintainer concepts in `docs/.concepts/` that nothing links to
+- When behaviour changes, update the affected `docs/` pages and the README in the same pull request. With the repo-docs skill installed, run it in Sync mode before opening the pull request
 
 ## Git workflow
 

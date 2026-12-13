@@ -51,7 +51,7 @@ If Copier is not available, render each file in `template/` by hand: replace `[[
 * `konradmichalik/ttt-phpstan` (archived, the rule ships with `konradmichalik/ttt` 0.8+)
 * `FunctionalTests.xml` (replaced by `phpunit.functional.xml`)
 * `LICENSE` (replaced by `LICENSE.md`)
-* `Documentation/` with Markdown or only images: move to `docs/` (lowercase kebab-case file names, images to `docs/images/`, fix all links). `Documentation/` with RST (`Index.rst`, `guides.xml`) is official documentation: keep it
+* `Documentation/` with Markdown or only images: move to `docs/`. Restructuring existing `docs/` onto the chapter catalog is a separate step with the repo-docs skill in Migrate mode, not part of the adoption. `Documentation/` with RST (`Index.rst`, `guides.xml`) is official documentation: keep it
 * Composer scripts in `Tests/CGL/composer.json` that reference undefined scripts
 
 ## Afterwards

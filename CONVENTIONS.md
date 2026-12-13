@@ -117,7 +117,7 @@ Fixed section order. Optional sections are marked; no other H2 sections before *
 4. `## 🔥 Installation` with `### Requirements`, optional `### Compatibility` (version table, only with more than one maintained major), `### Composer`, `### TER`, optional `### Setup`
 5. `## 🚀 Quick start`: the shortest path to a visible result, nothing more
 6. Optional topic sections only if `docs/` would be overkill, otherwise link to `docs/`: `## ⚡ Usage`, `## ⚙️ Configuration`, `## 📖 How it works` (only where the mechanism is not obvious), `## 🔗 Related` (sibling extensions)
-7. `## 📚 Documentation`: link to `docs/README.md`
+7. `## 📚 Documentation`: the chapter table from `docs/README.md`
 8. `## 🧑‍💻 Contributing`
 9. Optional `## 💎 Credits`
 10. `## ⭐ License`
@@ -126,19 +126,16 @@ Badge row, in this order: TER version, supported TYPO3 versions (typo3-badges), 
 
 ## Documentation
 
-Two tiers:
+The standard is the repo-docs skill in [`konradmichalik/claude-repo-docs`](https://github.com/konradmichalik/claude-repo-docs): three layers (README and `docs/` for users, `CONTRIBUTING.md` for contributors, `docs/.concepts/` for the maintainer), a fixed chapter catalog, page patterns, and `scripts/check-docs`, which CI runs. It is not repeated here, so the two cannot drift apart.
 
-* **Default:** Markdown in `docs/`
-* **Official docs on docs.typo3.org:** RST in `Documentation/` (render-guides), as in typo3-environment-indicator. Then `docs/` does not exist and the README links to docs.typo3.org
+What the template ships for it:
 
-Rules for `docs/`:
+* `docs/README.md` as index and `docs/configuration.md` as first chapter, `docs/images/` for images, also those of the README
+* `/docs export-ignore` in `.gitattributes`, so `docs/` and its concepts never ship with the package
+* `.github/pull_request_template.md` with the documentation checkbox
+* The documentation rule in `CONTRIBUTING.md` and `AGENTS.md`: update affected docs in the same pull request
 
-* Markdown only
-* `docs/README.md` is the index: a table with page, content summary
-* File names in lowercase kebab-case: `configuration.md`, `custom-resource-handlers.md`
-* Larger docs get subdirectories, each with its own `README.md` index (see typo3-routing)
-* Images in `docs/images/`, also for the README
-* Every page links back to the index in its first line
+Official docs on docs.typo3.org (RST in `Documentation/`, as in typo3-environment-indicator) stay as they are; such an extension does not maintain `docs/` in parallel.
 
 ## DDEV
 
