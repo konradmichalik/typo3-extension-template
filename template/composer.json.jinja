@@ -68,6 +68,12 @@
 			"@cgl install"
 		],
 		"cgl": "@composer -d Tests/CGL --",
+		"lint:translations": [
+			"@lint:translations:validate",
+			"@lint:translations:orphans"
+		],
+		"lint:translations:orphans": "typo3 translations:orphans [[ extension_key ]] --include-missing --fail-on=any",
+		"lint:translations:validate": "typo3 translations:validate [[ extension_key ]] --fail-on=error",
 [% if functional_tests %]		"test": [
 			"@test:unit",
 			"@test:functional"

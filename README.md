@@ -17,6 +17,7 @@ Kept separately in each repository, the shared setup drifts. The template is the
 
 - **Derived configuration**: constraints, CI matrix, Rector level and README requirements follow from a handful of answers
 - **Isolated QA tooling**: PHP CS Fixer, PHPStan with dead code detection, Rector and the dependency analyser in `Tests/CGL/`, with a committed lock file
+- **Translation checks**: unused and missing keys and XLIFF structure, checked in CI with `typo3-translation-validator`
 - **Pinned CI**: workflows call `konradmichalik/reusable-github-actions` by commit SHA
 - **Local TYPO3 instances**: DDEV with the `konradmichalik/ddev-typo3-multi-version-extension` add-on
 - **Documentation layout**: README section order, `docs/` index and `AGENTS.md` for coding agents
