@@ -45,7 +45,9 @@ ddev composer test:unit
 
 Unit tests use `konradmichalik/ttt`, registered as PHPUnit extension in `phpunit.xml`. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand. [% if functional_tests %]Both PHPUnit configs fail[% else %]`phpunit.xml` fails[% endif %] on warnings and risky tests.[% if functional_tests %] Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment.[% endif %]
 
-CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies, plus CGL, a security workflow and OpenSSF Scorecard.
+CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies, plus CGL, a translation check, a security workflow and OpenSSF Scorecard.
+
+The translation check runs `composer lint:translations` (keys used by no code, references to missing keys, XLIFF structure). CI installs `move-elevator/typo3-translation-validator` for it, see CONTRIBUTING.md to run it locally. Keys built at runtime go into `Configuration/TranslationValidator.yaml` under `orphans.suppressions`, each with a comment.
 
 ## Code style and static analysis
 
