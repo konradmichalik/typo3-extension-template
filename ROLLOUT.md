@@ -27,6 +27,7 @@ Gaps that affect almost every repository:
 | typo3-backend-themes | 0.3.0 | konradmichalik/typo3-backend-themes#41. TYPO3 14 only, Rector level 14 migrated two TCA tab labels. PHP stays at 8.5 in `ext_emconf.php`, README and CI because `konradmichalik/php-color` does not support 8.6. Vendor bundle `Resources/Private/Libs` stays git-ignored, screenshots in `docs/images/` are export-ignored. Docs scripts removed (no `docker-compose.yml`). 0.3.0 in #53 |
 | typo3-translation-validator | 0.3.0 | move-elevator/typo3-translation-validator#40, 0.3.0 in #80. RST docs in `Documentation/` and the docs scripts kept |
 | xima-typo3-content-planner | 0.3.0 | xima-media/xima-typo3-content-planner#540, 0.3.0 in #568. First translation check there, `pagetreeFacets.*` suppressed as runtime-built keys. RST docs and the docs scripts kept |
+| typo3-blueprints | 0.3.0 | konradmichalik/typo3-blueprints#64. Private, so `coveralls` only when public and the scorecard workflow fails until the repository is public. CGL on PHP 8.2. Optional Content Blocks, EXT:scheduler and EXT:dashboard stay dev dependencies with exceptions in the dependency analyser. `state` kept at `alpha`. Own unit test bootstrap kept. 22 findings of preset 0.7 in the baseline (8 direct time calls, 2 `json_decode()` without `JSON_THROW_ON_ERROR`, 9 closures importing by reference, 2 assertions behind such a closure). Rector's generated exception codes were out of range and replaced by hand |
 
 ## Inventory of 2026-12-04
 
@@ -57,7 +58,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | Repository | Lines replaced | Blockers and deviations |
 |------------|----------------|-------------------------|
 | typo3-ai-mate | 361 → 208 | – |
-| typo3-blueprints | 280 → 176 | CGL on PHP 8.2, `coveralls` only when public |
 | typo3-dump-server | – | **Blocker:** TYPO3 11 and 12. Move `Documentation/` to `docs/`, vendor bundling, `block-insecure: false` |
 | typo3-environment-indicator | 417 → 251 | RST docs, vendor bundling, `block-insecure: false` |
 | typo3-image-compression | – | **Blocker:** TYPO3 12, stays outside. `block-insecure: false` |
@@ -83,7 +83,6 @@ Project lines replaced in the dry run with template 0.1.4 → 0.2.0, and what an
 | Repository | TYPO3 | Level | Gaps |
 |------------|-------|-------|------|
 | typo3-letter-avatar | `^13.4 \|\| ^14.0` | 8 | Pins, PHP 8.6 in matrix, `failOnWarning`/`failOnRisky`, `composer-require-checker.json`, dead code, ttt rule, providesPackages, baseline 86 |
-| typo3-blueprints (private) | `^13.4 \|\| ^14.0` | 8 | Triggers, pins 0.1.0 to 1.1.0 mixed, PHP 8.6, PHPUnit strictness, root dependency configs, ttt 0.8, preset 0.5, functional tests not in `composer test` |
 | typo3-translation-validator (private) | `^13.4 \|\| ^14.3` | 8 | Triggers, no `security.yml`, pins, PHP 8.6, PHPUnit strictness, `composer-require-checker.json`, no `AGENTS.md`, dead code, no ttt, preset 0.4, CGL lock |
 
 ## Wave 3: larger gaps
