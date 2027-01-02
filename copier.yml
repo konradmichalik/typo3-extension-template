@@ -136,7 +136,7 @@ typo3_constraint:
 php_min:
   type: str
   help: Lowest supported PHP version
-  default: "8.2"
+  default: "8.3"
   choices: ["8.2", "8.3", "8.4", "8.5"]
 
 php_max:
