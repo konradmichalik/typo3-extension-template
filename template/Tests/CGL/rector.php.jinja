@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\PostRector\Rector\NameImportingPostRector;
-use Rector\Set\ValueObject\LevelSetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\ValueObject\PhpVersion;
 use Ssch\TYPO3Rector\CodeQuality\General\{ExtEmConfRector, GeneralUtilityMakeInstanceToConstructorPropertyRector};
@@ -33,11 +32,11 @@ return RectorConfig::configure()
 [% if functional_tests %]        $rootPath.'/Tests/Functional',
 [% endif %]    ]))
     ->withPhpVersion(PhpVersion::PHP_[[ php_min | replace('.', '') ]])
+    ->withPhpSets(php[[ php_min | replace('.', '') ]]: true)
     ->withSets([
         Typo3SetList::CODE_QUALITY,
         Typo3SetList::GENERAL,
         Typo3LevelSetList::[[ rector_typo3_level ]],
-        LevelSetList::UP_TO_PHP_[[ php_min | replace('.', '') ]],
     ])
     ->withPHPStanConfigs([
         Typo3Option::PHPSTAN_FOR_RECTOR_PATH,
