@@ -35,7 +35,7 @@ Kept separately in each repository, the shared setup drifts. The template is the
 copier copy git@github.com:konradmichalik/typo3-extension-template.git typo3-my-extension
 cd typo3-my-extension
 git init -b main
-ddev config --auto --php-version=8.2 --webimage-extra-packages=php8.2-pcov
+ddev config --auto --php-version=8.3 --webimage-extra-packages=php8.3-pcov
 ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
 ddev start && ddev composer install
 ```
@@ -80,7 +80,7 @@ Copier renders the old and the new template version and applies the difference a
 | `copyright_year` | 2026 | File headers |
 | `icon_file` | `Extension.svg` | README header |
 | `typo3_constraint` | `^13.4 \|\| ^14.3` | Composer and emconf constraints, CI matrix (the LTS minor of each major, also for `^14.0`), second SCA run, Rector level, README requirements |
-| `php_min` | `8.2` | Constraints, CI matrix, Rector level, CGL platform (max is always 8.6) |
+| `php_min` | `8.3` | Constraints, CI matrix, Rector level, CGL platform (max is always 8.6) |
 | `functional_tests` | yes | `phpunit.functional.xml`, testing-framework, phpcov, functional tests in `composer test` and merged coverage |
 | `typoscript` | no | TypoScript lint, locally and in CI |
 | `ter_publish` | yes | Release workflow, TER badges |
